@@ -8,7 +8,7 @@ It's one HTML file (`index.html`) plus one settings file (`config.json`). Each c
 index.html           the estimator (HTML, CSS and JS in one file)
 config.json          business info, colors, service ZIPs, and every price
 embed-example.html   shows the estimator dropped into an existing website
-tests/               pricing tests: node --test tests/
+tests/               pricing tests: node --test tests/engine.test.mjs
 ```
 
 > **Every price in `config.json` is a PLACEHOLDER.** Replace them all with the contractor's real numbers before going live.

@@ -18,6 +18,8 @@
     --danger: #b42318;
     --ok: #18794e;
     --radius: 14px;
+    --charcoal: #2b2f33;
+    --selected-bg: #FFF6D6;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -67,25 +69,33 @@
   fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
   legend, .label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; padding: 0; }
   .hint { font-size: 13px; color: var(--muted); font-weight: 400; }
-  .grid { display: grid; gap: 10px; }
+  legend .hint, .label .hint { display: block; margin-top: 2px; line-height: 1.35; }
+  .grid { display: grid; gap: 10px; align-items: stretch; }
   .grid-2 { grid-template-columns: 1fr 1fr; }
-  @media (min-width: 560px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .card { padding: 26px; } h1 { font-size: 30px; } }
+  .grid-2 > .opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (min-width: 560px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .grid-3 > .opt:last-child:nth-child(3n+1) { grid-column: 1 / -1; } .card { padding: 26px; } h1 { font-size: 30px; } }
 
   /* Option cards (radio / checkbox) */
-  .opt { position: relative; display: block; cursor: pointer; }
+  .opt { position: relative; display: flex; cursor: pointer; }
   .opt input { position: absolute; opacity: 0; pointer-events: none; }
   .opt .box {
-    display: block; height: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
-    background: #fff; transition: border-color .15s, background .15s, box-shadow .15s;
+    position: relative; display: block; width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 12px 30px 12px 14px;
+    background: #fff; transition: border-color .15s, background .15s;
   }
   .opt .t { display: block; font-weight: 700; }
   .opt .d { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .opt input:checked + .box { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, #fff); box-shadow: 0 0 0 1px var(--primary) inset; }
+  .opt input:checked + .box { border-color: var(--charcoal); background: var(--selected-bg); }
+  .opt input:checked + .box::after {
+    content: ""; position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--charcoal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
   .opt input:focus-visible + .box { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
   .opt .tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--ok); background: #e7f6ee; padding: 1px 6px; border-radius: 99px; vertical-align: 1px; }
-  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
-  .seg .opt { flex: 1 1 0; min-width: 84px; }
-  .seg .opt .box { text-align: center; padding: 10px 8px; }
+  .seg { display: flex; gap: 8px; align-items: stretch; }
+  .seg .opt { flex: 1 1 0; min-width: 0; }
+  .seg .opt .box { text-align: center; padding: 11px 8px; white-space: nowrap; }
+  /* Segments are too narrow at phone width for an inside check, so it sits on the corner. */
+  .seg .opt input:checked + .box::after { top: -7px; right: -7px; width: 18px; height: 18px; background-size: 12px; box-shadow: 0 0 0 2px #fff; }
 
   /* Inputs */
   .field { margin-bottom: 14px; }
@@ -462,6 +472,8 @@ var CE = (function () {
   "use strict";
   var $app = document.getElementById("app");
   var cfg = null;
+  // "Recommended" badge rule: Rebar, shown only for these project types.
+  var RECOMMEND = { reinforcement: "rebar", projectTypes: ["driveway", "garage_floor"] };
   var STEPS = ["Your project", "How it's built", "Extras & timing", "Your details", "Your estimate"];
   var embedded = window.parent !== window;
 
@@ -662,10 +674,10 @@ var CE = (function () {
   // Step 2: finish, reinforcement, base, tear-out, access
   function stepBuild() {
     var t = pt();
-    var h = "<h2>How it's built</h2><p class=\"lead\">These change the price the most. Pick what sounds closest.</p>";
+    var h = "<h2>How it's built</h2><p class=\"lead\">These change the price most. Pick the closest. We'll confirm on site.</p>";
     var fins = CE.entries(cfg.finishes).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description }; });
     h += "<fieldset><legend>Finish</legend>" + radioCards("finish", "finish", fins, state.finish, "grid-2") + "</fieldset>";
-    var reins = CE.entries(cfg.reinforcement).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description, tag: kv[0] === t.defaultReinforcement ? "Recommended" : "" }; });
+    var reins = CE.entries(cfg.reinforcement).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description, tag: kv[0] === RECOMMEND.reinforcement && RECOMMEND.projectTypes.indexOf(state.projectType) !== -1 ? "Recommended" : "" }; });
     h += "<fieldset><legend>Reinforcement</legend>" + radioCards("reinf", "reinforcement", reins, state.reinforcement, "grid-3") + "</fieldset>";
     var yn = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }, { value: "not_sure", label: "Not sure" }];
     h += '<fieldset><legend>Need a new gravel base? <span class="hint">Usually yes for new work</span></legend>' + segmented("gravel", "gravel", yn, state.gravel) + "</fieldset>";

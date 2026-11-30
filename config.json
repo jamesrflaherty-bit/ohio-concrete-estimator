@@ -120,11 +120,11 @@
 
   "finishes": {
     "_note": "perSqFt is added per square foot. multiplier (optional) scales the base concrete price; 1 means no change.",
-    "broom": { "label": "Broom finish", "description": "Classic non-slip texture", "perSqFt": 0, "multiplier": 1 },
-    "exposed_aggregate": { "label": "Exposed aggregate", "description": "Decorative stone surface", "perSqFt": 3.0, "multiplier": 1 },
+    "broom": { "label": "Broom finish", "description": "Standard finish. Grippy when wet.", "perSqFt": 0, "multiplier": 1 },
+    "exposed_aggregate": { "label": "Exposed aggregate", "description": "Small stones show on top. Rough, no-slip look.", "perSqFt": 3.0, "multiplier": 1 },
     "stamped": { "label": "Stamped", "description": "Patterned to look like stone or brick", "perSqFt": 6.5, "multiplier": 1 },
-    "colored": { "label": "Colored", "description": "Integral color throughout", "perSqFt": 2.25, "multiplier": 1 },
-    "stamped_colored": { "label": "Stamped + colored", "description": "Pattern plus color and release", "perSqFt": 8.5, "multiplier": 1 }
+    "colored": { "label": "Colored", "description": "Color mixed in, so it won't wear off", "perSqFt": 2.25, "multiplier": 1 },
+    "stamped_colored": { "label": "Stamped + colored", "description": "Stone or brick pattern with color added", "perSqFt": 8.5, "multiplier": 1 }
   },
 
   "tearOut": {
@@ -137,7 +137,7 @@
   "reinforcement": {
     "fiber": { "label": "Fiber mesh", "description": "Fibers mixed into the concrete", "perSqFt": 0.3 },
     "wire_mesh": { "label": "Wire mesh", "description": "Welded wire grid", "perSqFt": 0.55 },
-    "rebar": { "label": "Rebar", "description": "Steel bar grid, strongest", "perSqFt": 1.2 }
+    "rebar": { "label": "Rebar", "description": "Steel bars. Best for driveways that hold trucks.", "perSqFt": 1.2 }
   },
 
   "base": {

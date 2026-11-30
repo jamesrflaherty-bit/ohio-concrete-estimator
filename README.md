@@ -1,0 +1,121 @@
+# Concrete Cost Estimator
+
+A homeowner-facing ballpark estimator for concrete contractors. It asks about the project in 4 short steps, collects contact details, then shows a price **range** with a line-item breakdown. The lead and the full estimate are emailed to the contractor.
+
+It's one HTML file (`index.html`) plus one settings file (`config.json`). Each contractor gets their own copy of `config.json`. Nobody edits the code.
+
+```
+index.html           the estimator (HTML, CSS and JS in one file)
+config.json          business info, colors, service ZIPs, and every price
+embed-example.html   shows the estimator dropped into an existing website
+tests/               pricing tests: node --test tests/
+```
+
+> **Every price in `config.json` is a PLACEHOLDER.** Replace them all with the contractor's real numbers before going live.
+
+---
+
+## Editing `config.json` (for the contractor)
+
+Open `config.json` in any text editor. Change the numbers, keep the punctuation. A missing comma or quote stops the page loading. If that happens, the page shows exactly what's wrong. Paste the file into [jsonlint.com](https://jsonlint.com) to find a typo quickly. Lines starting with `"_note"` are explanations and can be left alone.
+
+| Section | What to change |
+|---|---|
+| `business` | Name, phone, email, website, address, license line. `logoUrl` is optional; use a link to a PNG or SVG, or leave it blank to show initials. |
+| `branding` | `primary` (buttons and headings), `primaryDark` (hover), `accent` (highlights). Use 6-digit hex codes like `#1e3a5f`. |
+| `serviceArea.zips` | ZIP codes you serve. Requests from other ZIPs still come through, flagged as "outside service area". |
+| `lead.endpoint` | Where leads go. See **Getting leads by email** below. Empty means demo mode. |
+| `lead.allowPhotos` | `true` lets homeowners attach up to `maxPhotos` photos. Set it to `false` if your form plan doesn't accept file uploads. |
+| `lead.bookingUrl` | Optional scheduling link. Empty means "Book a free on-site estimate" emails you a visit request instead. |
+| `projectTypes.*.basePerSqFt` | **Your installed cost per sq ft with a broom finish**, by thickness (`"4"`, `"5"`, `"6"`). `thicknessOptions` controls which thicknesses are offered, and `defaultThickness` picks the starting one. |
+| `projectTypes.steps` | Priced per step, per foot of width (`pricePerStepPerFootWidth`). |
+| `projectTypes.*.permit` | `fee` adds a permit line (passed through, no markup). `note` shows under the estimate. The apron includes a placeholder city permit. |
+| `finishes` | `perSqFt` upcharge for each finish. `multiplier` scales the base concrete price instead if you prefer (1 = no change). |
+| `tearOut` | Removal cost per sq ft for concrete and asphalt, plus `disposalPerSqFt`. |
+| `reinforcement` | Fiber, wire mesh and rebar, per sq ft. |
+| `base` | Gravel base and grading, per sq ft. |
+| `access` | `surchargePct` (e.g. wheelbarrow-only adds 18%) or `flat` (e.g. $950 pump truck). |
+| `addOns` | `type` is `perSqFt`, `perLinearFt` or `each`, and `price` is the price per unit. |
+| `pricing` | `wasteFactorPct`, `overheadPct`, `profitPct`, `contingencyPct`, `minimumJob`; `range` (how far below and above the estimate the range goes, and what to round to); `seasonal` (cold-weather months and surcharge); `salesTax`. |
+
+**How the math works**
+- Concrete gets the waste factor.
+- Every cost line is then multiplied by (1 + overhead) × (1 + profit) × (1 + contingency), so homeowners see all-in prices and never see your margin.
+- Permits and tax are added at cost.
+- If the total is below `minimumJob`, a "minimum job charge" line tops it up.
+- The range is the total minus `range.lowPct` to plus `range.highPct`, rounded to `range.roundTo`.
+
+**Cold weather (Nov–Mar by default).** If the homeowner picks "ASAP" during a cold month, or every month in their "1–3 months" window is cold, the surcharge becomes its own line. If only some of those months are cold, it raises only the top of the range. "Just researching" gets a note.
+
+**Sales tax** is off by default. In Ohio, concrete work on a home is generally a real-property improvement: the contractor pays sales tax on materials and doesn't charge the homeowner. Ask your accountant before turning it on.
+
+After editing, open the estimator and run through one project to check the numbers look right.
+
+---
+
+## Getting leads by email
+
+1. Create a free form at [formspree.io](https://formspree.io), or another service that accepts form posts such as Basin or Getform.
+2. Copy its endpoint URL (for example `https://formspree.io/f/abcdwxyz`) into `lead.endpoint`.
+3. Submit a test estimate. The first submission may ask you to confirm your email.
+
+Each lead email includes the homeowner's name, phone, email, address, ZIP (flagged if outside your area), timeline, every project choice, every line item, the range shown, a reference code, and the page it came from. Photos arrive as attachments.
+
+**Photos need a plan that accepts file uploads.** Formspree's free plan doesn't. Either upgrade, or set `lead.allowPhotos` to `false`.
+
+Nothing personal ever goes in the page URL: details are only sent by secure POST. A hidden honeypot field filters out simple spam bots.
+
+**Demo mode.** With `lead.endpoint` empty, nothing is sent. A banner says so, and the results page has a "see the email the contractor would receive" section, which is handy for sales demos.
+
+---
+
+## Putting it on a website
+
+The estimator needs to be **hosted somewhere**. Browsers won't let a page opened straight from your computer read `config.json`. Any static host works, for example:
+- **Netlify Drop**: drag the folder onto app.netlify.com/drop.
+- **GitHub Pages.**
+- The contractor's own web host: upload the folder.
+
+To preview locally, run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+### Option A: iframe (works everywhere)
+```html
+<iframe src="https://YOUR-HOST/estimator/" title="Concrete cost estimator"
+        style="width:100%;min-height:1100px;border:0"></iframe>
+```
+
+### Option B: auto-resizing embed (recommended)
+Paste this where the estimator should appear: a WordPress "Custom HTML" block, a Squarespace code block, or Wix "Embed code". It resizes to fit each step, so there are no inner scrollbars.
+```html
+<div id="concrete-estimator"></div>
+<script>
+(function () {
+  var src = "https://YOUR-HOST/estimator/";
+  var box = document.getElementById("concrete-estimator");
+  var f = document.createElement("iframe");
+  f.src = src; f.title = "Concrete cost estimator";
+  f.style.cssText = "display:block;width:100%;min-height:720px;border:0";
+  box.appendChild(f);
+  window.addEventListener("message", function (e) {
+    if (e.source !== f.contentWindow || !e.data || e.data.type !== "concrete-estimator") return;
+    if (e.data.height) f.style.height = e.data.height + "px";
+    if (e.data.scrollToTop) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();
+</script>
+```
+See `embed-example.html` for a working page.
+
+### Hosting several contractors from one place
+Put each contractor's settings next to `index.html` as its own file, e.g. `acme.json`, and link to `index.html?config=acme.json`. Only same-folder `.json` filenames are allowed.
+
+### No separate config file
+If a host can't serve two files, paste the contents of `config.json` into the `<script id="estimator-config" type="application/json">` tag described near the bottom of `index.html`.
+
+---
+
+## Pitching with the demo
+- Rename `business.name` to the prospect's company and set `branding.primary` to their brand color. Then the demo looks like theirs.
+- Walk through a replacement driveway with stamped + colored concrete and pump access. It shows off the line items.
+- Show the demo email at the bottom of the results: "this is what lands in your inbox, with the lead already qualified."
+- Then ask for their real numbers.

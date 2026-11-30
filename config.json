@@ -1,0 +1,163 @@
+{
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with a real contractor's numbers before going live. Prices are what the contractor's COST is; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored.",
+
+  "business": {
+    "name": "Summit Ridge Concrete (Demo)",
+    "tagline": "Driveways, patios & flatwork in Wadsworth and Medina County",
+    "phone": "(330) 555-0187",
+    "email": "estimates@example.com",
+    "website": "https://example.com",
+    "address": "Wadsworth, OH",
+    "licenseLine": "Demo business for illustration only. Licensed & insured.",
+    "logoUrl": ""
+  },
+
+  "branding": {
+    "_note": "6-digit hex colors. 'primary' is buttons and headings; 'accent' is highlights.",
+    "primary": "#1e3a5f",
+    "primaryDark": "#142a45",
+    "accent": "#f28c28",
+    "background": "#f5f6f8"
+  },
+
+  "serviceArea": {
+    "_note": "PLACEHOLDER service area: Medina County ZIPs plus nearby Summit/Wayne County towns. Leads outside the list are still accepted but flagged.",
+    "zips": ["44212", "44215", "44233", "44235", "44251", "44253", "44254", "44256", "44258", "44273", "44274", "44275", "44280", "44281", "44282", "44203", "44216", "44230", "44270", "44321", "44333", "44136"],
+    "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
+  },
+
+  "lead": {
+    "_note": "endpoint: your form service URL, e.g. https://formspree.io/f/abcdwxyz. Leave empty for DEMO MODE (nothing is sent; the page shows what the email would contain). Photo uploads need a plan that accepts file attachments (Formspree paid plans, Basin, etc.). Set allowPhotos to false on a free plan.",
+    "endpoint": "",
+    "subjectPrefix": "New concrete estimate request",
+    "allowPhotos": true,
+    "maxPhotos": 4,
+    "bookingUrl": "",
+    "_bookingNote": "Optional scheduling link (Calendly, Jobber request form, etc.). If empty, the 'Book a free on-site estimate' button sends the contractor a visit request instead.",
+    "consentText": "By submitting, you agree that we may contact you by phone, text or email about your project. No spam, ever."
+  },
+
+  "pricing": {
+    "_note": "PLACEHOLDER percentages. Markups compound: cost x (1 + overhead) x (1 + profit) x (1 + contingency). Permit fees and sales tax are passed through without markup.",
+    "wasteFactorPct": 8,
+    "overheadPct": 10,
+    "profitPct": 12,
+    "contingencyPct": 5,
+    "minimumJob": 2500,
+    "range": { "lowPct": 10, "highPct": 15, "roundTo": 50 },
+    "seasonal": {
+      "_note": "Cold-weather pours (blankets, heated water, accelerators). Months are 1-12. Applied to concrete and finish costs when the likely pour month falls in this list.",
+      "months": [11, 12, 1, 2, 3],
+      "surchargePct": 8,
+      "note": "Concrete poured November through March needs cold-weather protection (insulated blankets, heated water, accelerators), which adds cost. Many homeowners schedule for spring."
+    },
+    "salesTax": {
+      "_note": "In Ohio, concrete work on a home is generally a real-property improvement: the contractor pays tax on materials and does not charge the homeowner sales tax. Confirm with the contractor's accountant before turning this on.",
+      "enabled": false,
+      "ratePct": 6.75,
+      "appliesTo": "materials",
+      "materialsSharePct": 45,
+      "label": "Sales tax"
+    }
+  },
+
+  "projectTypes": {
+    "_note": "basePerSqFt = installed cost per sq ft with a standard broom finish, by thickness in inches. Only thicknesses listed in 'thicknessOptions' are offered.",
+    "driveway": {
+      "label": "Driveway",
+      "description": "New or replacement driveway",
+      "askNewOrReplacement": true,
+      "thicknessOptions": [5, 6],
+      "defaultThickness": 5,
+      "basePerSqFt": { "5": 9.0, "6": 10.25 },
+      "defaultReinforcement": "rebar",
+      "permit": { "fee": 0, "label": "", "note": "Some cities require a permit for driveway replacement. We'll confirm during your visit." }
+    },
+    "patio": {
+      "label": "Patio",
+      "description": "Backyard patio or pad",
+      "thicknessOptions": [4, 5, 6],
+      "defaultThickness": 4,
+      "basePerSqFt": { "4": 8.5, "5": 9.5, "6": 10.75 },
+      "defaultReinforcement": "fiber"
+    },
+    "sidewalk": {
+      "label": "Sidewalk / walkway",
+      "description": "Front walk, side path or public sidewalk",
+      "thicknessOptions": [4, 5],
+      "defaultThickness": 4,
+      "basePerSqFt": { "4": 9.0, "5": 10.0 },
+      "defaultReinforcement": "fiber",
+      "permit": { "fee": 0, "label": "", "note": "Public sidewalk replacement may need a city permit." }
+    },
+    "garage_floor": {
+      "label": "Garage floor",
+      "description": "New slab or floor replacement",
+      "thicknessOptions": [4, 5, 6],
+      "defaultThickness": 5,
+      "basePerSqFt": { "4": 7.5, "5": 8.25, "6": 9.25 },
+      "defaultReinforcement": "wire_mesh"
+    },
+    "apron": {
+      "label": "Driveway apron",
+      "description": "Where the driveway meets the street",
+      "thicknessOptions": [6],
+      "defaultThickness": 6,
+      "basePerSqFt": { "6": 12.5 },
+      "defaultReinforcement": "rebar",
+      "permit": { "fee": 150, "label": "City right-of-way permit (placeholder)", "note": "Most cities require a right-of-way or curb-cut permit for apron work. The fee varies by city." }
+    },
+    "steps": {
+      "label": "Steps",
+      "description": "Front or back concrete steps",
+      "unit": "step",
+      "_unitNote": "Steps are priced per step, per foot of width. areaPerStepPerFootWidth converts steps to an approximate surface area for tear-out, finish and sealing.",
+      "pricePerStepPerFootWidth": 85,
+      "areaPerStepPerFootWidth": 1.5,
+      "defaultReinforcement": "rebar"
+    }
+  },
+
+  "finishes": {
+    "_note": "perSqFt is added per square foot. multiplier (optional) scales the base concrete price; 1 means no change.",
+    "broom": { "label": "Broom finish", "description": "Classic non-slip texture", "perSqFt": 0, "multiplier": 1 },
+    "exposed_aggregate": { "label": "Exposed aggregate", "description": "Decorative stone surface", "perSqFt": 3.0, "multiplier": 1 },
+    "stamped": { "label": "Stamped", "description": "Patterned to look like stone or brick", "perSqFt": 6.5, "multiplier": 1 },
+    "colored": { "label": "Colored", "description": "Integral color throughout", "perSqFt": 2.25, "multiplier": 1 },
+    "stamped_colored": { "label": "Stamped + colored", "description": "Pattern plus color and release", "perSqFt": 8.5, "multiplier": 1 }
+  },
+
+  "tearOut": {
+    "_note": "Removal labor per sq ft, plus disposal/haul-off per sq ft.",
+    "concrete": { "label": "Concrete", "perSqFt": 3.0 },
+    "asphalt": { "label": "Asphalt", "perSqFt": 1.75 },
+    "disposalPerSqFt": 0.75
+  },
+
+  "reinforcement": {
+    "fiber": { "label": "Fiber mesh", "description": "Fibers mixed into the concrete", "perSqFt": 0.3 },
+    "wire_mesh": { "label": "Wire mesh", "description": "Welded wire grid", "perSqFt": 0.55 },
+    "rebar": { "label": "Rebar", "description": "Steel bar grid, strongest", "perSqFt": 1.2 }
+  },
+
+  "base": {
+    "_note": "Applied per sq ft when the homeowner says yes or not sure.",
+    "gravelPerSqFt": 1.4,
+    "gradingPerSqFt": 0.8
+  },
+
+  "access": {
+    "_note": "surchargePct applies to concrete, reinforcement and finish costs. flat is a fixed dollar amount (e.g. pump truck rental).",
+    "easy": { "label": "Easy", "description": "A concrete truck can back right up to the area", "surchargePct": 0, "flat": 0 },
+    "pump": { "label": "Limited: pump needed", "description": "Truck can't reach; concrete is pumped in", "surchargePct": 0, "flat": 950 },
+    "wheelbarrow": { "label": "Limited: wheelbarrow only", "description": "Tight backyard or gate; carried in by hand", "surchargePct": 18, "flat": 0 }
+  },
+
+  "addOns": {
+    "sealing": { "label": "Sealing", "description": "Protects against salt, stains and water", "type": "perSqFt", "price": 0.85 },
+    "saw_cut": { "label": "Saw-cut control joints", "description": "Clean cuts that control cracking", "type": "perSqFt", "price": 0.4 },
+    "drainage": { "label": "Drainage", "description": "Channel drain or downspout tie-in", "type": "each", "price": 750, "unitLabel": "drains" },
+    "steps": { "label": "Add steps", "description": "Steps up to a door or deck (standard 4 ft wide)", "type": "each", "price": 340, "unitLabel": "steps" },
+    "border": { "label": "Decorative border", "description": "Contrasting stamped or colored edge", "type": "perLinearFt", "price": 9, "unitLabel": "linear ft" }
+  }
+}

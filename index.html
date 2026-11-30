@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Concrete Cost Estimator</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-dark: #142a45;
+    --accent: #f28c28;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1b2430;
+    --muted: #5b6675;
+    --line: #dde2e8;
+    --danger: #b42318;
+    --ok: #18794e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--primary); font-weight: 800; text-decoration: none; }
+  .brand img { height: 40px; width: auto; display: block; }
+  .brand .mark {
+    flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--primary); color: #fff;
+    display: grid; place-items: center; font-size: 15px; letter-spacing: .5px;
+  }
+  .brand .name { font-size: 17px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+  .call {
+    flex: none; white-space: nowrap; text-decoration: none; font-weight: 700; font-size: 14px;
+    color: var(--primary); border: 1.5px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    padding: 8px 12px; border-radius: 10px;
+  }
+  .demo-banner {
+    background: #fff7e6; color: #7a4b00; border-bottom: 1px solid #f3d9a4;
+    font-size: 13px; padding: 8px 16px; text-align: center;
+  }
+  h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 6px; }
+  h2 { font-size: 21px; line-height: 1.25; margin: 0 0 4px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); margin-bottom: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+  .progress { margin: 4px 0 16px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .bar { height: 8px; background: #e6e9ee; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s ease; }
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  legend, .label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; padding: 0; }
+  .hint { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .grid { display: grid; gap: 10px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 560px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .card { padding: 26px; } h1 { font-size: 30px; } }
+
+  /* Option cards (radio / checkbox) */
+  .opt { position: relative; display: block; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt .box {
+    display: block; height: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    background: #fff; transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .opt .t { display: block; font-weight: 700; }
+  .opt .d { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .opt input:checked + .box { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, #fff); box-shadow: 0 0 0 1px var(--primary) inset; }
+  .opt input:focus-visible + .box { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+  .opt .tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--ok); background: #e7f6ee; padding: 1px 6px; border-radius: 99px; vertical-align: 1px; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg .opt { flex: 1 1 0; min-width: 84px; }
+  .seg .opt .box { text-align: center; padding: 10px 8px; }
+
+  /* Inputs */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text); background: #fff;
+    border: 1.5px solid #c9d0d9; border-radius: 10px; padding: 11px 12px; outline: none; appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, #5b6675 50%), linear-gradient(135deg, #5b6675 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color: var(--danger); }
+  .suffix { position: relative; }
+  .suffix span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .suffix input { padding-right: 52px; }
+  .err { color: var(--danger); font-size: 14px; margin-top: 4px; }
+  .warn { color: #7a4b00; background: #fff7e6; border: 1px solid #f3d9a4; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+  .okmsg { color: var(--ok); font-size: 14px; margin-top: 4px; }
+
+  .section-box { border: 1px solid var(--line); background: #fafbfc; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 14px; }
+  .linkbtn { background: none; border: 0; color: var(--primary); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 2px; }
+  .linkbtn.danger { color: var(--danger); }
+  .x { font-size: 18px; color: var(--muted); padding: 0 4px; margin: 0 2px; }
+  .total-area { font-weight: 700; color: var(--primary); margin-top: 6px; }
+
+  .sub { margin: 10px 0 0 4px; padding-left: 12px; border-left: 3px solid var(--line); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    font: inherit; font-weight: 700; font-size: 17px; border-radius: 12px; padding: 14px 18px; cursor: pointer;
+    border: 1.5px solid transparent; text-decoration: none; text-align: center;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #1b1300; }
+  .btn-accent:hover { filter: brightness(.95); }
+  .btn-ghost { background: #fff; color: var(--text); border-color: #c9d0d9; }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .nav { display: flex; flex-direction: column-reverse; gap: 10px; margin-top: 8px; }
+  @media (min-width: 560px) { .nav { flex-direction: row; justify-content: space-between; } .nav .btn { width: auto; min-width: 160px; } }
+
+  /* Photos */
+  .photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .thumb { position: relative; width: 76px; height: 76px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 99px; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 24px; cursor: pointer; }
+  .upload { display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed #b8c1cc; border-radius: 12px; padding: 14px; color: var(--primary); font-weight: 700; cursor: pointer; background: #fff; }
+  .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+  /* Results */
+  .range-card { text-align: center; background: var(--primary); color: #fff; border-radius: var(--radius); padding: 22px 16px; }
+  .range-card .k { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; font-weight: 700; }
+  .range-card .v { font-size: clamp(24px, 7.2vw, 34px); font-weight: 800; line-height: 1.15; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .range-card .v span { white-space: nowrap; }
+  .range-card .s { font-size: 14px; opacity: .9; margin: 0; }
+  @media (min-width: 560px) { .range-card .v { font-size: 42px; } }
+  .lines { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .lines td { padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .lines td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .lines .detail { display: block; font-size: 13px; color: var(--muted); }
+  .lines .subitem td { padding: 4px 0 4px 12px; font-size: 14px; color: var(--muted); border-bottom: 0; font-weight: 400; }
+  .lines tr.total td { border-bottom: 0; font-weight: 800; font-size: 16px; padding-top: 14px; }
+  .note { font-size: 14px; background: #f1f4f8; border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
+  .disclaimer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+  .ref { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+  details.demo { margin-top: 16px; font-size: 13px; }
+  details.demo pre { white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; font-size: 12px; max-height: 420px; overflow: auto; }
+  .confirm { border: 1px solid #b7e1c8; background: #ecf8f1; color: #0e5133; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  .stack > * + * { margin-top: 12px; }
+  footer.foot { text-align: center; font-size: 12px; color: var(--muted); padding: 16px 16px 28px; }
+  footer.foot a { color: inherit; }
+  .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hp { position: absolute; left: -9999px; }
+  .config-error { border: 2px solid var(--danger); background: #fff; color: var(--danger); border-radius: 12px; padding: 16px; }
+  .config-error code { background: #fde8e8; padding: 1px 4px; border-radius: 4px; }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header class="top" id="top"></header>
+<main class="wrap" id="app" aria-live="polite"><p class="lead">Loading estimator…</p></main>
+<footer class="foot" id="foot"></footer>
+
+<!--
+  Optional: paste the contents of config.json inside this tag to make the page fully
+  self-contained (useful if it must run without a separate config file).
+  <script id="estimator-config" type="application/json"> { ... } </script>
+-->
+
+<script>
+/* ENGINE:START  Pricing engine. Pure functions, no DOM. Tested by tests/engine.test.mjs. */
+var CE = (function () {
+  "use strict";
+
+  function entries(obj) {
+    return Object.keys(obj || {}).filter(function (k) { return k.charAt(0) !== "_"; }).map(function (k) { return [k, obj[k]]; });
+  }
+  function num(v) {
+    var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.]/g, ""));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function pct(v) { return (Number(v) || 0) / 100; }
+  function roundTo(n, step) { return step > 0 ? Math.round(n / step) * step : Math.round(n); }
+  function money(n) {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round(n || 0));
+  }
+  function fmtNum(n) { return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(n || 0)); }
+
+  function sectionArea(s) { return s.mode === "sqft" ? num(s.sqft) : num(s.length) * num(s.width); }
+  function sectionPerimeter(s) { return s.mode === "sqft" ? 4 * Math.sqrt(num(s.sqft)) : 2 * (num(s.length) + num(s.width)); }
+
+  function isSteps(cfg, type) { var pt = cfg.projectTypes[type]; return !!pt && pt.unit === "step"; }
+
+  function projectArea(cfg, input) {
+    var pt = cfg.projectTypes[input.projectType];
+    if (!pt) return 0;
+    if (pt.unit === "step") return num(input.steps.count) * num(input.steps.widthFt) * (pt.areaPerStepPerFootWidth || 1.5);
+    return input.sections.reduce(function (a, s) { return a + sectionArea(s); }, 0);
+  }
+
+  function defaultBorderFt(cfg, input) {
+    if (isSteps(cfg, input.projectType)) return num(input.steps.widthFt) * 2;
+    return Math.round(input.sections.reduce(function (a, s) { return a + sectionPerimeter(s); }, 0));
+  }
+
+  function inServiceArea(cfg, zip) {
+    var zips = (cfg.serviceArea && cfg.serviceArea.zips) || [];
+    if (!zips.length) return true;
+    return zips.indexOf(String(zip).trim()) !== -1;
+  }
+
+  /** Is the likely pour month in the cold-weather list? */
+  function seasonInfo(cfg, timeline, now) {
+    var s = cfg.pricing.seasonal;
+    if (!s || !s.months || !s.months.length || !(s.surchargePct > 0)) return "none";
+    var m0 = now.getMonth() + 1;
+    var cold = function (m) { return s.months.indexOf(m) !== -1; };
+    if (timeline === "asap") return cold(m0) ? "apply" : "none";
+    if (timeline === "1_3_months") {
+      var hits = [1, 2, 3].filter(function (k) { return cold(((m0 - 1 + k) % 12) + 1); }).length;
+      return hits === 3 ? "apply" : hits > 0 ? "possible" : "none";
+    }
+    // Just researching: mention it only if a cold month is coming up in the next 6 months.
+    for (var k = 0; k < 6; k++) if (cold(((m0 - 1 + k) % 12) + 1)) return "note";
+    return "none";
+  }
+
+  /**
+   * Returns line items (with markup already folded in), total, and a low-high range.
+   * input: { projectType, driveKind, sections[], steps{count,widthFt}, thickness, finish, reinforcement,
+   *          gravel, grading ('yes'|'no'|'not_sure'), tearOut ('yes'|'no'), tearOutMaterial, tearOutSqft,
+   *          access, addOns{key:bool}, addOnQty{key:n}, zip, timeline }
+   */
+  function computeEstimate(cfg, input, now) {
+    now = now || new Date();
+    var P = cfg.pricing;
+    var pt = cfg.projectTypes[input.projectType];
+    if (!pt) throw new Error("Unknown project type: " + input.projectType);
+    var steps = pt.unit === "step";
+    var area = projectArea(cfg, input);
+    var waste = 1 + pct(P.wasteFactorPct);
+
+    // Removal
+    var removal = 0, removalDetail = "";
+    if (input.tearOut === "yes") {
+      var t = cfg.tearOut[input.tearOutMaterial] || { perSqFt: 0, label: "Existing surface" };
+      var tsq = num(input.tearOutSqft) || area;
+      removal = tsq * ((t.perSqFt || 0) + (cfg.tearOut.disposalPerSqFt || 0));
+      removalDetail = "About " + fmtNum(tsq) + " sq ft of " + String(t.label).toLowerCase() + ", including haul-off";
+    }
+
+    // Base & prep
+    var basePrep = 0, baseParts = [];
+    if (input.gravel !== "no") { basePrep += area * (cfg.base.gravelPerSqFt || 0); baseParts.push("compacted gravel base"); }
+    if (input.grading !== "no") { basePrep += area * (cfg.base.gradingPerSqFt || 0); baseParts.push("grading"); }
+
+    // Concrete & reinforcement
+    var concrete, concreteDetail;
+    if (steps) {
+      var n = num(input.steps.count), w = num(input.steps.widthFt);
+      concrete = n * w * (pt.pricePerStepPerFootWidth || 0);
+      concreteDetail = fmtNum(n) + " steps, " + fmtNum(w) + " ft wide";
+    } else {
+      concrete = area * ((pt.basePerSqFt || {})[String(input.thickness)] || 0) * waste;
+      concreteDetail = fmtNum(area) + " sq ft, " + input.thickness + "\" thick";
+    }
+    var r = cfg.reinforcement[input.reinforcement];
+    var reinforcement = r ? area * (r.perSqFt || 0) : 0;
+    if (r) concreteDetail += ", " + String(r.label).toLowerCase();
+
+    // Finish
+    var f = cfg.finishes[input.finish] || { label: "Finish", perSqFt: 0, multiplier: 1 };
+    var finish = area * (f.perSqFt || 0) + concrete * ((f.multiplier || 1) - 1);
+
+    // Site access
+    var a = cfg.access[input.access] || { surchargePct: 0, flat: 0 };
+    var pourCost = concrete + reinforcement + finish;
+    var access = pourCost * pct(a.surchargePct) + (a.flat || 0);
+
+    // Add-ons
+    var addItems = [];
+    entries(cfg.addOns).forEach(function (kv) {
+      var key = kv[0], ad = kv[1];
+      if (!input.addOns || !input.addOns[key]) return;
+      if (steps && key === "steps") return;
+      var qty, unit;
+      if (ad.type === "perSqFt") { qty = area; unit = "sq ft"; }
+      else if (ad.type === "perLinearFt") { qty = num(input.addOnQty && input.addOnQty[key]) || defaultBorderFt(cfg, input); unit = ad.unitLabel || "linear ft"; }
+      else { qty = num(input.addOnQty && input.addOnQty[key]) || 1; unit = ad.unitLabel || "each"; }
+      addItems.push({ key: key, label: ad.label, qty: qty, unit: unit, cost: qty * (ad.price || 0) });
+    });
+    var addOnsTotal = addItems.reduce(function (s, i) { return s + i.cost; }, 0);
+
+    // Cold weather
+    var season = seasonInfo(cfg, input.timeline, now);
+    var seasonalCost = P.seasonal ? pourCost * pct(P.seasonal.surchargePct) : 0;
+    var seasonal = season === "apply" ? seasonalCost : 0;
+    var seasonalPossible = season === "possible" ? seasonalCost : 0;
+
+    // Markup folded into each line so the homeowner sees all-in prices.
+    var markup = (1 + pct(P.overheadPct)) * (1 + pct(P.profitPct)) * (1 + pct(P.contingencyPct));
+    var lines = [];
+    function add(key, label, cost, detail, items) {
+      lines.push({ key: key, label: label, amount: cost * markup, detail: detail || "", items: items || null });
+    }
+    if (removal > 0) add("removal", "Removal & disposal", removal, removalDetail);
+    if (basePrep > 0) add("base", "Base & prep", basePrep, baseParts.join(" and ").replace(/^./, function (c) { return c.toUpperCase(); }));
+    add("concrete", "Concrete & reinforcement", concrete + reinforcement, concreteDetail);
+    add("finish", f.label, finish, finish > 0 ? (f.description || "") : "Included");
+    if (addItems.length) {
+      add("addons", "Add-ons", addOnsTotal, "", addItems.map(function (i) {
+        return { label: i.label, detail: i.unit === "sq ft" ? fmtNum(i.qty) + " sq ft" : fmtNum(i.qty) + " " + i.unit, amount: i.cost * markup };
+      }));
+    }
+    if (access > 0) add("access", "Site access", access, [a.label, a.description].filter(Boolean).join(". "));
+    if (seasonal > 0) add("seasonal", "Cold-weather pour", seasonal, "Blankets, heated water and accelerators");
+
+    var subtotal = lines.reduce(function (s, l) { return s + l.amount; }, 0);
+    if (P.minimumJob > 0 && subtotal < P.minimumJob) {
+      lines.push({ key: "minimum", label: "Minimum job charge", amount: P.minimumJob - subtotal, detail: "Covers crew, truck and setup on smaller jobs", items: null });
+      subtotal = P.minimumJob;
+    }
+
+    var permit = pt.permit && pt.permit.fee > 0 ? pt.permit.fee : 0;
+    if (permit) lines.push({ key: "permit", label: pt.permit.label || "Permit", amount: permit, detail: "City fee, passed through at cost", items: null });
+
+    var tax = 0, tx = P.salesTax;
+    if (tx && tx.enabled && tx.ratePct > 0) {
+      var taxable = tx.appliesTo === "total" ? subtotal : subtotal * pct(tx.materialsSharePct == null ? 100 : tx.materialsSharePct);
+      tax = taxable * pct(tx.ratePct);
+      lines.push({ key: "tax", label: (tx.label || "Sales tax") + " (" + tx.ratePct + "%" + (tx.appliesTo === "total" ? "" : " on materials") + ")", amount: tax, detail: "", items: null });
+    }
+
+    var total = subtotal + permit + tax;
+    var R = P.range || { lowPct: 10, highPct: 15, roundTo: 50 };
+    var low = roundTo(total * (1 - pct(R.lowPct)), R.roundTo);
+    var high = roundTo((total + seasonalPossible * markup) * (1 + pct(R.highPct)), R.roundTo);
+
+    var notes = [];
+    if (season === "apply") notes.push(P.seasonal.note);
+    else if (season === "possible") notes.push(P.seasonal.note + " If your pour lands in a cold month, expect the higher end of the range.");
+    else if (season === "note" && P.seasonal && P.seasonal.note) notes.push(P.seasonal.note);
+    if (pt.permit && pt.permit.note) notes.push(pt.permit.note);
+    if (input.gravel === "not_sure" || input.grading === "not_sure") notes.push("We included base and grading since you weren't sure. We'll confirm on site.");
+
+    return {
+      area: area, lines: lines, total: total, low: low, high: high, notes: notes, season: season,
+      outsideArea: !inServiceArea(cfg, input.zip), markup: markup
+    };
+  }
+
+  /** Plain-text summary for the contractor's email. */
+  function buildLeadText(cfg, input, est, contact, meta) {
+    var pt = cfg.projectTypes[input.projectType];
+    var L = [];
+    L.push("NEW ESTIMATE REQUEST  " + meta.ref);
+    L.push("Submitted: " + meta.when);
+    if (est.outsideArea) L.push("!! ZIP " + input.zip + " IS OUTSIDE THE LISTED SERVICE AREA");
+    L.push("");
+    L.push("CONTACT");
+    L.push("Name: " + contact.name);
+    L.push("Phone: " + contact.phone);
+    L.push("Email: " + contact.email);
+    L.push("Address: " + contact.address + "  (ZIP " + input.zip + ")");
+    L.push("Timeline: " + ({ asap: "ASAP", "1_3_months": "1-3 months", researching: "Just researching" }[input.timeline] || input.timeline));
+    L.push("Photos attached: " + (meta.photos || 0));
+    L.push("");
+    L.push("PROJECT");
+    L.push("Type: " + pt.label + (pt.askNewOrReplacement ? " (" + (input.driveKind === "replacement" ? "replacement" : "new") + ")" : ""));
+    if (pt.unit === "step") {
+      L.push("Steps: " + input.steps.count + " steps x " + input.steps.widthFt + " ft wide");
+    } else {
+      input.sections.forEach(function (s, i) {
+        L.push("Section " + (i + 1) + ": " + (s.mode === "sqft" ? fmtNum(num(s.sqft)) + " sq ft" : num(s.length) + " x " + num(s.width) + " ft = " + fmtNum(sectionArea(s)) + " sq ft"));
+      });
+      L.push("Total area: " + fmtNum(est.area) + " sq ft");
+      L.push("Thickness: " + input.thickness + "\"");
+    }
+    L.push("Finish: " + (cfg.finishes[input.finish] || {}).label);
+    L.push("Reinforcement: " + (cfg.reinforcement[input.reinforcement] || {}).label);
+    L.push("Gravel base: " + input.gravel.replace("_", " ") + " | Grading: " + input.grading.replace("_", " "));
+    L.push("Tear-out: " + (input.tearOut === "yes" ? "yes, " + (cfg.tearOut[input.tearOutMaterial] || {}).label + ", ~" + fmtNum(num(input.tearOutSqft) || est.area) + " sq ft" : "no"));
+    L.push("Site access: " + (cfg.access[input.access] || {}).label);
+    var adds = entries(cfg.addOns).filter(function (kv) { return input.addOns[kv[0]]; }).map(function (kv) { return kv[1].label; });
+    L.push("Add-ons: " + (adds.length ? adds.join(", ") : "none"));
+    L.push("");
+    L.push("ESTIMATE SHOWN TO HOMEOWNER: " + money(est.low) + " - " + money(est.high));
+    est.lines.forEach(function (l) {
+      L.push("  " + l.label + ": " + money(l.amount) + (l.detail && l.detail !== "Included" ? "  (" + l.detail + ")" : ""));
+      (l.items || []).forEach(function (i) { L.push("     - " + i.label + " (" + i.detail + "): " + money(i.amount)); });
+    });
+    L.push("  Point estimate: " + money(est.total));
+    if (est.notes.length) { L.push(""); L.push("NOTES"); est.notes.forEach(function (n) { L.push("- " + n); }); }
+    L.push("");
+    L.push("Came from: " + (meta.page || "unknown page"));
+    return L.join("\n");
+  }
+
+  /** Friendly checks so a contractor editing config.json sees exactly what's wrong. */
+  function validateConfig(cfg) {
+    var errs = [];
+    var need = function (cond, msg) { if (!cond) errs.push(msg); };
+    need(cfg && typeof cfg === "object", "config.json is empty or not an object");
+    if (!cfg || typeof cfg !== "object") return errs;
+    need(cfg.business && cfg.business.name, "business.name is missing");
+    need(cfg.pricing && cfg.pricing.range, "pricing.range is missing");
+    ["projectTypes", "finishes", "reinforcement", "access", "tearOut", "base", "addOns"].forEach(function (k) {
+      need(cfg[k] && typeof cfg[k] === "object", k + " section is missing");
+    });
+    if (errs.length) return errs;
+    var types = entries(cfg.projectTypes);
+    need(types.length > 0, "projectTypes has no project types");
+    types.forEach(function (kv) {
+      var k = kv[0], t = kv[1];
+      need(t.label, "projectTypes." + k + ".label is missing");
+      if (t.unit === "step") {
+        need(t.pricePerStepPerFootWidth > 0, "projectTypes." + k + ".pricePerStepPerFootWidth must be a number above 0");
+      } else {
+        need(Array.isArray(t.thicknessOptions) && t.thicknessOptions.length, "projectTypes." + k + ".thicknessOptions must list at least one thickness");
+        (t.thicknessOptions || []).forEach(function (th) {
+          need(t.basePerSqFt && t.basePerSqFt[String(th)] > 0, "projectTypes." + k + ".basePerSqFt is missing a price for " + th + "\"");
+        });
+        need((t.thicknessOptions || []).indexOf(t.defaultThickness) !== -1, "projectTypes." + k + ".defaultThickness must be one of its thicknessOptions");
+      }
+      if (t.defaultReinforcement) need(cfg.reinforcement[t.defaultReinforcement], "projectTypes." + k + ".defaultReinforcement '" + t.defaultReinforcement + "' is not in reinforcement");
+    });
+    need(entries(cfg.finishes).length > 0, "finishes has no options");
+    need(entries(cfg.access).length > 0, "access has no options");
+    entries(cfg.addOns).forEach(function (kv) {
+      need(["perSqFt", "perLinearFt", "each"].indexOf(kv[1].type) !== -1, "addOns." + kv[0] + ".type must be perSqFt, perLinearFt or each");
+      need(typeof kv[1].price === "number", "addOns." + kv[0] + ".price must be a number");
+    });
+    ["wasteFactorPct", "overheadPct", "profitPct", "contingencyPct", "minimumJob"].forEach(function (k) {
+      need(typeof cfg.pricing[k] === "number", "pricing." + k + " must be a number");
+    });
+    return errs;
+  }
+
+  return {
+    entries: entries, num: num, money: money, fmtNum: fmtNum, projectArea: projectArea, defaultBorderFt: defaultBorderFt,
+    inServiceArea: inServiceArea, seasonInfo: seasonInfo, computeEstimate: computeEstimate, buildLeadText: buildLeadText,
+    validateConfig: validateConfig, sectionArea: sectionArea
+  };
+})();
+/* ENGINE:END */
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var $app = document.getElementById("app");
+  var cfg = null;
+  var STEPS = ["Your project", "How it's built", "Extras & timing", "Your details", "Your estimate"];
+  var embedded = window.parent !== window;
+
+  var state = {
+    step: 0,
+    projectType: "",
+    driveKind: "new",
+    sections: [{ mode: "dims", length: "", width: "", sqft: "" }],
+    steps: { count: "", widthFt: "4" },
+    thickness: null,
+    finish: "broom",
+    reinforcement: "",
+    gravel: "not_sure",
+    grading: "not_sure",
+    tearOut: "no",
+    tearOutMaterial: "concrete",
+    tearOutSqft: "",
+    access: "easy",
+    addOns: {},
+    addOnQty: {},
+    zip: "",
+    timeline: "",
+    contact: { name: "", phone: "", email: "", address: "" },
+    hp: "",
+    photos: [], // { blob, name, url }
+    errors: {},
+    sending: false,
+    sendError: "",
+    failures: 0,
+    estimate: null,
+    ref: "",
+    leadText: "",
+    visit: "idle" // idle | sending | done | error
+  };
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function telHref(p) { return "tel:" + String(p).replace(/[^\d+]/g, ""); }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+  function makeRef() {
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+    var r = new Uint32Array(6);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach(function (_, i) { r[i] = Math.random() * 1e9; });
+    for (var i = 0; i < 6; i++) s += a[r[i] % a.length];
+    return "CE-" + s;
+  }
+  function getPath(obj, path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+  function setPath(obj, path, val) {
+    var ks = path.split("."), last = ks.pop();
+    var o = ks.reduce(function (o, k) { return o[k]; }, obj);
+    o[last] = val;
+  }
+  function pt() { return cfg.projectTypes[state.projectType]; }
+  function isSteps() { return !!pt() && pt().unit === "step"; }
+
+  function notifyParent(extra) {
+    if (!embedded) return;
+    var msg = { type: "concrete-estimator", height: document.documentElement.scrollHeight };
+    for (var k in extra || {}) msg[k] = extra[k];
+    try { window.parent.postMessage(msg, "*"); } catch (e) {}
+  }
+
+  // ---------- config ----------
+  function configUrl() {
+    var name = new URLSearchParams(location.search).get("config");
+    // Only same-folder JSON filenames, so the URL can't point the page at someone else's prices.
+    return name && /^[\w.-]+\.json$/.test(name) ? name : "config.json";
+  }
+
+  function loadConfig() {
+    var inline = document.getElementById("estimator-config");
+    if (inline && inline.textContent.trim()) {
+      try { return Promise.resolve(JSON.parse(inline.textContent)); } catch (e) { return Promise.reject(new Error("The inline config is not valid JSON: " + e.message)); }
+    }
+    var url = configUrl();
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("Couldn't load " + url + " (HTTP " + r.status + ").");
+      return r.text();
+    }).then(function (t) {
+      try { return JSON.parse(t); } catch (e) { throw new Error(url + " is not valid JSON: " + e.message + ". Check for a missing comma or quote."); }
+    });
+  }
+
+  function applyBranding() {
+    var b = cfg.branding || {}, root = document.documentElement.style;
+    if (b.primary) root.setProperty("--primary", b.primary);
+    if (b.primaryDark) root.setProperty("--primary-dark", b.primaryDark);
+    if (b.accent) root.setProperty("--accent", b.accent);
+    if (b.background) root.setProperty("--bg", b.background);
+    var biz = cfg.business;
+    document.title = "Concrete cost estimator | " + biz.name;
+    var initials = biz.name.split(/\s+/).filter(function (w) { return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase();
+    document.getElementById("top").innerHTML =
+      '<a class="brand" href="' + esc(biz.website || "#") + '" target="_top" rel="noopener">' +
+      (biz.logoUrl ? '<img src="' + esc(biz.logoUrl) + '" alt="' + esc(biz.name) + '">' : '<span class="mark" aria-hidden="true">' + esc(initials) + '</span><span class="name">' + esc(biz.name) + "</span>") +
+      "</a>" +
+      (biz.phone ? '<a class="call" href="' + esc(telHref(biz.phone)) + '">' + esc(biz.phone) + "</a>" : "");
+    document.getElementById("foot").innerHTML =
+      esc(biz.name) + (biz.address ? " · " + esc(biz.address) : "") + (biz.licenseLine ? "<br>" + esc(biz.licenseLine) : "");
+    if (!cfg.lead || !cfg.lead.endpoint) {
+      document.getElementById("banner").innerHTML = '<div class="demo-banner">Demo mode: requests are not sent anywhere. Set <b>lead.endpoint</b> in config.json to go live.</div>';
+    }
+  }
+
+  // ---------- rendering ----------
+  function render(opts) {
+    var focusId = opts && opts.keepFocus && document.activeElement ? document.activeElement.id : null;
+    var html = "";
+    if (state.step < 4) html += progress();
+    html += '<div class="card">' + [stepProject, stepBuild, stepExtras, stepContact, stepResult][state.step]() + "</div>";
+    $app.innerHTML = html;
+    if (focusId) {
+      var el = document.getElementById(focusId);
+      if (el) { el.focus(); if (el.setSelectionRange && el.type === "text") { try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+    }
+    requestAnimationFrame(function () { notifyParent(); });
+  }
+
+  function progress() {
+    var n = 4, i = state.step;
+    return '<div class="progress"><div class="progress-meta"><span>Step ' + (i + 1) + " of " + n + "</span><span>" + esc(STEPS[i]) + '</span></div><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="' + n + '" aria-valuenow="' + (i + 1) + '"><span style="width:' + ((i + 1) / n) * 100 + '%"></span></div></div>';
+  }
+
+  function err(key) { return state.errors[key] ? '<div class="err" id="err-' + esc(key.replace(/\W/g, "-")) + '">' + esc(state.errors[key]) + "</div>" : ""; }
+  function invalid(key) { return state.errors[key] ? ' aria-invalid="true"' : ""; }
+
+  function radioCards(name, bind, options, current, cols) {
+    return '<div class="grid ' + (cols || "") + '">' + options.map(function (o) {
+      var id = name + "-" + o.value;
+      return '<label class="opt" for="' + id + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + esc(o.value) + '" data-bind="' + bind + '" data-rerender="1"' + (String(current) === String(o.value) ? " checked" : "") + '><span class="box"><span class="t">' + esc(o.label) + (o.tag ? '<span class="tag">' + esc(o.tag) + "</span>" : "") + "</span>" + (o.desc ? '<span class="d">' + esc(o.desc) + "</span>" : "") + "</span></label>";
+    }).join("") + "</div>";
+  }
+
+  function segmented(name, bind, options, current) {
+    return '<div class="seg">' + options.map(function (o) {
+      var id = name + "-" + o.value;
+      return '<label class="opt" for="' + id + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + esc(o.value) + '" data-bind="' + bind + '" data-rerender="1"' + (String(current) === String(o.value) ? " checked" : "") + '><span class="box"><span class="t">' + esc(o.label) + "</span></span></label>";
+    }).join("") + "</div>";
+  }
+
+  function input(id, bind, label, value, attrs, suffix) {
+    var field = '<input id="' + id + '" data-bind="' + bind + '" value="' + esc(value) + '"' + invalid(bind) + " " + (attrs || 'type="text"') + ">";
+    return '<div class="field"><label for="' + id + '">' + label + "</label>" + (suffix ? '<div class="suffix">' + field + "<span>" + esc(suffix) + "</span></div>" : field) + err(bind) + "</div>";
+  }
+
+  function nav(nextLabel, nextAction) {
+    return '<div class="nav">' +
+      (state.step > 0 ? '<button type="button" class="btn btn-ghost" data-action="back">Back</button>' : "<span></span>") +
+      '<button type="button" class="btn btn-primary" data-action="' + (nextAction || "next") + '"' + (state.sending ? " disabled" : "") + ">" + (state.sending ? '<span class="spinner" aria-hidden="true"></span> Sending…' : esc(nextLabel || "Continue")) + "</button></div>";
+  }
+
+  // Step 1: project, size, thickness
+  function stepProject() {
+    var types = CE.entries(cfg.projectTypes).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description }; });
+    var h = '<h1>What does your project cost?</h1><p class="lead">Answer a few quick questions for a ballpark price range. Takes about 2 minutes.</p>';
+    h += '<fieldset><legend>What are you building?</legend>' + radioCards("ptype", "projectType", types, state.projectType, "grid-2") + err("projectType") + "</fieldset>";
+    if (!state.projectType) return h + nav();
+    var t = pt();
+    if (t.askNewOrReplacement) {
+      h += "<fieldset><legend>New or replacing an old one?</legend>" + segmented("kind", "driveKind", [{ value: "new", label: "New" }, { value: "replacement", label: "Replacement" }], state.driveKind) + "</fieldset>";
+    }
+    if (t.unit === "step") {
+      h += '<fieldset><legend>How many steps?</legend><div class="grid grid-2">' +
+        input("steps-count", "steps.count", "Number of steps", state.steps.count, 'type="text" inputmode="numeric" autocomplete="off"') +
+        input("steps-width", "steps.widthFt", "Width", state.steps.widthFt, 'type="text" inputmode="decimal" autocomplete="off"', "ft") +
+        "</div></fieldset>";
+    } else {
+      h += '<fieldset><legend>How big is it? <span class="hint">Rough measurements are fine</span></legend>';
+      state.sections.forEach(function (s, i) {
+        h += '<div class="section-box"><div class="section-head"><span>' + (state.sections.length > 1 ? "Section " + (i + 1) : "Size") + "</span>" +
+          (state.sections.length > 1 ? '<button type="button" class="linkbtn danger" data-action="remove-section" data-i="' + i + '">Remove</button>' : "") + "</div>";
+        if (s.mode === "sqft") {
+          h += input("sec-" + i + "-sqft", "sections." + i + ".sqft", "Total area", s.sqft, 'type="text" inputmode="decimal" autocomplete="off"', "sq ft");
+          h += '<button type="button" class="linkbtn" data-action="section-mode" data-i="' + i + '" data-mode="dims">Enter length × width instead</button>';
+        } else {
+          h += '<div class="grid grid-2">' +
+            input("sec-" + i + "-l", "sections." + i + ".length", "Length", s.length, 'type="text" inputmode="decimal" autocomplete="off"', "ft") +
+            input("sec-" + i + "-w", "sections." + i + ".width", "Width", s.width, 'type="text" inputmode="decimal" autocomplete="off"', "ft") + "</div>";
+          h += '<button type="button" class="linkbtn" data-action="section-mode" data-i="' + i + '" data-mode="sqft">I know the total square feet</button>';
+        }
+        h += err("sections." + i) + "</div>";
+      });
+      h += '<button type="button" class="linkbtn" data-action="add-section">+ Add another section</button> <span class="hint">(L-shapes, a walkway plus a pad, etc.)</span>';
+      h += '<div class="total-area" id="total-area">' + totalAreaText() + "</div>" + err("area") + "</fieldset>";
+      var th = t.thicknessOptions.map(function (x) { return { value: x, label: x + '"' + (x === t.defaultThickness ? " (typical)" : "") }; });
+      if (th.length > 1) h += '<fieldset><legend>Thickness <span class="hint">Not sure? Keep the typical one.</span></legend>' + segmented("thick", "thickness", th, state.thickness) + "</fieldset>";
+    }
+    return h + nav();
+  }
+
+  function totalAreaText() {
+    var a = CE.projectArea(cfg, state);
+    return a > 0 ? "Total: " + CE.fmtNum(a) + " sq ft" : "";
+  }
+
+  // Step 2: finish, reinforcement, base, tear-out, access
+  function stepBuild() {
+    var t = pt();
+    var h = "<h2>How it's built</h2><p class=\"lead\">These change the price the most. Pick what sounds closest.</p>";
+    var fins = CE.entries(cfg.finishes).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description }; });
+    h += "<fieldset><legend>Finish</legend>" + radioCards("finish", "finish", fins, state.finish, "grid-2") + "</fieldset>";
+    var reins = CE.entries(cfg.reinforcement).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description, tag: kv[0] === t.defaultReinforcement ? "Recommended" : "" }; });
+    h += "<fieldset><legend>Reinforcement</legend>" + radioCards("reinf", "reinforcement", reins, state.reinforcement, "grid-3") + "</fieldset>";
+    var yn = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }, { value: "not_sure", label: "Not sure" }];
+    h += '<fieldset><legend>Need a new gravel base? <span class="hint">Usually yes for new work</span></legend>' + segmented("gravel", "gravel", yn, state.gravel) + "</fieldset>";
+    h += '<fieldset><legend>Need grading or leveling? <span class="hint">Slopes, low spots, drainage issues</span></legend>' + segmented("grading", "grading", yn, state.grading) + "</fieldset>";
+    h += "<fieldset><legend>Is there old concrete or asphalt to remove?</legend>" + segmented("tear", "tearOut", [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }], state.tearOut);
+    if (state.tearOut === "yes") {
+      var mats = CE.entries(cfg.tearOut).filter(function (kv) { return typeof kv[1] === "object"; }).map(function (kv) { return { value: kv[0], label: kv[1].label }; });
+      h += '<div class="sub">' + '<div class="label" style="margin-top:4px">What is it?</div>' + segmented("tearmat", "tearOutMaterial", mats, state.tearOutMaterial) +
+        '<div style="margin-top:12px">' + input("tear-sqft", "tearOutSqft", "About how much? <span class=\"hint\">(leave blank if same as new area)</span>", state.tearOutSqft, 'type="text" inputmode="decimal" autocomplete="off" placeholder="' + CE.fmtNum(CE.projectArea(cfg, state)) + '"', "sq ft") + "</div></div>";
+    }
+    h += "</fieldset>";
+    var acc = CE.entries(cfg.access).map(function (kv) { return { value: kv[0], label: kv[1].label, desc: kv[1].description }; });
+    h += "<fieldset><legend>Can a concrete truck get close?</legend>" + radioCards("access", "access", acc, state.access) + "</fieldset>";
+    return h + nav();
+  }
+
+  // Step 3: add-ons, zip, timeline
+  function stepExtras() {
+    var h = "<h2>Extras & timing</h2><p class=\"lead\">Optional upgrades, plus where and when.</p>";
+    h += "<fieldset><legend>Add-ons <span class=\"hint\">(optional)</span></legend><div class=\"grid\">";
+    CE.entries(cfg.addOns).forEach(function (kv) {
+      var k = kv[0], a = kv[1];
+      if (isSteps() && k === "steps") return;
+      var id = "add-" + k;
+      h += '<div><label class="opt" for="' + id + '"><input type="checkbox" id="' + id + '" data-bind="addOns.' + k + '" data-rerender="1"' + (state.addOns[k] ? " checked" : "") + '><span class="box"><span class="t">' + esc(a.label) + '</span><span class="d">' + esc(a.description || "") + "</span></span></label>";
+      if (state.addOns[k] && a.type !== "perSqFt") {
+        var ph = a.type === "perLinearFt" ? CE.defaultBorderFt(cfg, state) : 1;
+        h += '<div class="sub">' + input("qty-" + k, "addOnQty." + k, a.type === "perLinearFt" ? "About how long?" : "How many?", state.addOnQty[k] || "", 'type="text" inputmode="numeric" autocomplete="off" placeholder="' + ph + '"', a.unitLabel || "") + "</div>";
+      }
+      h += "</div>";
+    });
+    h += "</div></fieldset>";
+    h += '<fieldset><legend>Project ZIP code</legend>' +
+      '<input id="zip" data-bind="zip" data-live="zip" value="' + esc(state.zip) + '" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5"' + invalid("zip") + ' style="max-width:160px">' +
+      err("zip") + '<div id="zip-msg">' + zipMsg() + "</div></fieldset>";
+    h += "<fieldset><legend>When are you hoping to get this done?</legend>" +
+      radioCards("timeline", "timeline", [{ value: "asap", label: "As soon as possible" }, { value: "1_3_months", label: "In 1–3 months" }, { value: "researching", label: "Just researching prices" }], state.timeline) +
+      err("timeline") + "</fieldset>";
+    return h + nav();
+  }
+
+  function zipMsg() {
+    if (!/^\d{5}$/.test(state.zip)) return "";
+    return CE.inServiceArea(cfg, state.zip) ? '<div class="okmsg">✓ We serve your area.</div>' : '<div class="warn">' + esc(cfg.serviceArea.outsideMessage || "That ZIP may be outside our service area.") + "</div>";
+  }
+
+  // Step 4: contact + photos (price is shown only after this is sent)
+  function stepContact() {
+    var c = state.contact, L = cfg.lead || {};
+    var h = "<h2>Where should we send your estimate?</h2><p class=\"lead\">Your price range appears on the next screen. We'll also send a copy to " + esc(cfg.business.name) + " so they can follow up.</p>";
+    h += input("c-name", "contact.name", "Full name", c.name, 'type="text" autocomplete="name"');
+    h += input("c-phone", "contact.phone", "Phone", c.phone, 'type="tel" autocomplete="tel" inputmode="tel"');
+    h += input("c-email", "contact.email", "Email", c.email, 'type="email" autocomplete="email" inputmode="email"');
+    h += input("c-address", "contact.address", "Project address", c.address, 'type="text" autocomplete="street-address" placeholder="Street address, city"');
+    if (L.allowPhotos) {
+      var max = L.maxPhotos || 4;
+      h += '<div class="field"><span class="label">Photos <span class="hint">(optional, up to ' + max + ")</span></span>";
+      h += '<div class="photos">' + state.photos.map(function (p, i) { return '<div class="thumb"><img src="' + p.url + '" alt="Photo ' + (i + 1) + '"><button type="button" aria-label="Remove photo ' + (i + 1) + '" data-action="remove-photo" data-i="' + i + '">×</button></div>'; }).join("") + "</div>";
+      if (state.photos.length < max) {
+        h += '<label class="upload" style="margin-top:8px"><input type="file" id="photo-input" accept="image/*" multiple>📷 Add photos of the area</label>';
+      }
+      h += err("photos") + "</div>";
+    }
+    h += '<input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" id="hp" data-bind="hp" value="">';
+    h += '<p class="hint">' + esc(L.consentText || "") + "</p>";
+    if (state.sendError) h += '<div class="warn" role="alert">' + esc(state.sendError) + "</div>";
+    return h + nav("See my estimate", "submit");
+  }
+
+  // Step 5: results
+  function stepResult() {
+    var e = state.estimate, biz = cfg.business, L = cfg.lead || {};
+    var h = '<div class="range-card"><div class="k">Your ballpark estimate</div><div class="v"><span>' + CE.money(e.low) + "</span> – <span>" + CE.money(e.high) + '</span></div><p class="s">' + esc(pt().label) + (isSteps() ? "" : " · about " + CE.fmtNum(e.area) + " sq ft") + "</p></div>";
+    if (state.failures > 0 && !state.leadSent) {
+      h += '<div class="warn">We couldn\'t send your request automatically. Please call <a href="' + esc(telHref(biz.phone)) + '">' + esc(biz.phone) + "</a> and mention reference " + esc(state.ref) + ".</div>";
+    } else {
+      h += '<div class="confirm">✓ Thanks, ' + esc(state.contact.name.split(" ")[0]) + "! " + esc(biz.name) + " has your request and will reach out soon.</div>";
+    }
+    if (e.outsideArea) h += '<div class="warn">' + esc(cfg.serviceArea.outsideMessage || "") + "</div>";
+    h += '<h3 style="margin-top:18px">What goes into it</h3><table class="lines"><tbody>';
+    e.lines.forEach(function (l) {
+      h += "<tr><td>" + esc(l.label) + (l.detail ? '<span class="detail">' + esc(l.detail) + "</span>" : "") + "</td><td>" + (l.amount > 0.5 ? "≈ " + CE.money(l.amount) : "Included") + "</td></tr>";
+      (l.items || []).forEach(function (i) { h += '<tr class="subitem"><td>' + esc(i.label) + " · " + esc(i.detail) + "</td><td>≈ " + CE.money(i.amount) + "</td></tr>"; });
+    });
+    h += '<tr class="total"><td>Estimated range</td><td>' + CE.money(e.low) + " – " + CE.money(e.high) + "</td></tr></tbody></table>";
+    if (e.notes.length) h += '<div style="margin-top:12px">' + e.notes.map(function (n) { return '<p class="note">' + esc(n) + "</p>"; }).join("") + "</div>";
+
+    h += '<div class="stack" style="margin-top:18px">';
+    if (state.visit === "done") {
+      h += '<div class="confirm">✓ Visit requested. We\'ll call you within one business day to set a time.</div>';
+    } else if (L.bookingUrl) {
+      h += '<a class="btn btn-accent" href="' + esc(L.bookingUrl) + '" target="_blank" rel="noopener">Book a free on-site estimate</a>';
+    } else {
+      h += '<button type="button" class="btn btn-accent" data-action="visit"' + (state.visit === "sending" ? " disabled" : "") + ">" + (state.visit === "sending" ? "Sending…" : "Book a free on-site estimate") + "</button>";
+      if (state.visit === "error") h += '<div class="err">Couldn\'t send that. Please call us instead.</div>';
+    }
+    h += '<a class="btn btn-ghost" href="' + esc(telHref(biz.phone)) + '">Call ' + esc(biz.phone) + "</a></div>";
+
+    h += '<p class="disclaimer"><strong>This is an estimate only, not a quote or contract.</strong> Prices are based on the information you entered and typical conditions in our area. Your final price is set after a free on-site visit, where we check measurements, soil, slope, drainage, access and any permit requirements. Material prices can change.</p>';
+    h += '<p class="ref">Reference ' + esc(state.ref) + ' · <button type="button" class="linkbtn" data-action="restart">Start a new estimate</button></p>';
+    if (!L.endpoint && state.leadText) {
+      h += '<details class="demo"><summary>Demo mode: see the email ' + esc(biz.name) + " would receive</summary><pre>" + esc(state.leadText) + "</pre></details>";
+    }
+    return h;
+  }
+
+  // ---------- validation ----------
+  function validate(step) {
+    var e = {};
+    if (step === 0) {
+      if (!state.projectType) e.projectType = "Pick a project type.";
+      else if (isSteps()) {
+        var n = CE.num(state.steps.count), w = CE.num(state.steps.widthFt);
+        if (!(n >= 1 && n <= 30)) e["steps.count"] = "Enter 1 to 30 steps.";
+        if (!(w >= 2 && w <= 40)) e["steps.widthFt"] = "Enter a width between 2 and 40 ft.";
+      } else {
+        state.sections.forEach(function (s, i) {
+          if (CE.sectionArea(s) <= 0) e["sections." + i] = s.mode === "sqft" ? "Enter the square feet." : "Enter both length and width.";
+        });
+        var a = CE.projectArea(cfg, state);
+        if (!Object.keys(e).length && (a < 10 || a > 50000)) e.area = "That size looks off. Please double-check (10 to 50,000 sq ft).";
+      }
+    }
+    if (step === 1 && state.tearOut === "yes" && state.tearOutSqft && !(CE.num(state.tearOutSqft) > 0)) e.tearOutSqft = "Enter a number, or leave it blank.";
+    if (step === 2) {
+      if (!/^\d{5}$/.test(state.zip)) e.zip = "Enter a 5-digit ZIP code.";
+      if (!state.timeline) e.timeline = "Pick one.";
+    }
+    if (step === 3) {
+      var c = state.contact;
+      if (c.name.trim().length < 2) e["contact.name"] = "Enter your name.";
+      var d = digits(c.phone).replace(/^1(?=\d{10}$)/, "");
+      if (d.length !== 10) e["contact.phone"] = "Enter a 10-digit phone number.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email.trim())) e["contact.email"] = "Enter a valid email.";
+      if (c.address.trim().length < 5) e["contact.address"] = "Enter the project address.";
+    }
+    return e;
+  }
+
+  function go(step) {
+    state.step = step;
+    state.errors = {};
+    render();
+    window.scrollTo(0, 0);
+    notifyParent({ scrollToTop: true });
+    var h = $app.querySelector("h1, h2");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+
+  function next() {
+    var e = validate(state.step);
+    state.errors = e;
+    if (Object.keys(e).length) {
+      render();
+      var bad = $app.querySelector('[aria-invalid="true"], .err');
+      if (bad) { bad.scrollIntoView({ block: "center", behavior: "smooth" }); if (bad.focus) bad.focus({ preventScroll: true }); }
+      return;
+    }
+    go(state.step + 1);
+  }
+
+  // ---------- sending ----------
+  function inputsForEngine() {
+    return {
+      projectType: state.projectType, driveKind: state.driveKind, sections: state.sections, steps: state.steps,
+      thickness: state.thickness, finish: state.finish, reinforcement: state.reinforcement, gravel: state.gravel,
+      grading: state.grading, tearOut: state.tearOut, tearOutMaterial: state.tearOutMaterial, tearOutSqft: state.tearOutSqft,
+      access: state.access, addOns: state.addOns, addOnQty: state.addOnQty, zip: state.zip, timeline: state.timeline
+    };
+  }
+
+  function pageUrl() {
+    // Only origin + path: never pass along query strings, which can carry tracking or personal data.
+    try { var u = new URL(document.referrer || location.href); return u.origin + u.pathname; } catch (e) { return ""; }
+  }
+
+  function post(fields, withPhotos) {
+    var L = cfg.lead || {};
+    if (!L.endpoint) return new Promise(function (res) { setTimeout(function () { res(true); }, 500); }); // demo mode
+    var fd = new FormData();
+    Object.keys(fields).forEach(function (k) { fd.append(k, fields[k]); });
+    if (withPhotos) state.photos.forEach(function (p, i) { fd.append("photo" + (i + 1), p.blob, p.name); });
+    var ctl = "AbortController" in window ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 30000) : null;
+    return fetch(L.endpoint, { method: "POST", body: fd, headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r.ok; })
+      .catch(function () { if (timer) clearTimeout(timer); return false; });
+  }
+
+  function submit() {
+    var e = validate(3);
+    state.errors = e;
+    if (Object.keys(e).length) { render(); return; }
+    if (state.hp) { state.estimate = CE.computeEstimate(cfg, inputsForEngine()); go(4); return; } // bot: show nothing useful, send nothing
+    var est = CE.computeEstimate(cfg, inputsForEngine());
+    state.ref = state.ref || makeRef();
+    var c = state.contact;
+    var text = CE.buildLeadText(cfg, inputsForEngine(), est, c, {
+      ref: state.ref, when: new Date().toLocaleString("en-US"), page: pageUrl(), photos: state.photos.length
+    });
+    state.leadText = text;
+    state.sending = true;
+    state.sendError = "";
+    render();
+    var L = cfg.lead || {};
+    post({
+      _subject: (L.subjectPrefix || "New estimate request") + ": " + pt().label + ", " + CE.money(est.low) + "-" + CE.money(est.high) + " (" + c.name + ")",
+      name: c.name, email: c.email, phone: c.phone, address: c.address, zip: state.zip,
+      project: pt().label, estimate_range: CE.money(est.low) + " - " + CE.money(est.high),
+      reference: state.ref, outside_service_area: est.outsideArea ? "YES" : "no",
+      message: text, _gotcha: ""
+    }, !!L.allowPhotos).then(function (ok) {
+      state.sending = false;
+      if (ok) {
+        state.leadSent = true;
+        state.estimate = est;
+        go(4);
+      } else {
+        state.failures++;
+        if (state.failures >= 2) { state.estimate = est; go(4); return; } // don't strand the homeowner
+        state.sendError = "We couldn't send that. Check your connection and tap the button again.";
+        render();
+      }
+    });
+  }
+
+  function requestVisit() {
+    state.visit = "sending";
+    render();
+    var c = state.contact;
+    post({
+      _subject: "On-site visit requested: " + c.name + " (" + state.ref + ")",
+      name: c.name, email: c.email, phone: c.phone, address: c.address, reference: state.ref,
+      message: c.name + " asked for a free on-site estimate.\nPhone: " + c.phone + "\nAddress: " + c.address + "\nReference: " + state.ref + " (see the earlier estimate email for details)",
+      _gotcha: ""
+    }, false).then(function (ok) { state.visit = ok ? "done" : "error"; render(); });
+  }
+
+  // ---------- photos ----------
+  function shrink(file) {
+    // Phone photos are often 4-8 MB; resize to keep uploads fast and under form-service limits.
+    return new Promise(function (resolve) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function (b) {
+          URL.revokeObjectURL(url);
+          resolve(b ? { blob: b, name: file.name.replace(/\.\w+$/, "") + ".jpg" } : { blob: file, name: file.name });
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve({ blob: file, name: file.name }); };
+      img.src = url;
+    });
+  }
+
+  function addPhotos(files) {
+    var max = (cfg.lead && cfg.lead.maxPhotos) || 4;
+    var list = Array.prototype.slice.call(files).filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name); });
+    list = list.slice(0, Math.max(0, max - state.photos.length));
+    Promise.all(list.map(shrink)).then(function (out) {
+      out.forEach(function (p) {
+        if (p.blob.size > 10 * 1024 * 1024) { state.errors.photos = "One photo was too large (over 10 MB) and was skipped."; return; }
+        p.url = URL.createObjectURL(p.blob);
+        state.photos.push(p);
+      });
+      render();
+    });
+  }
+
+  // ---------- events ----------
+  function onInput(ev) {
+    var el = ev.target, bind = el.getAttribute("data-bind");
+    if (!bind) return;
+    var val = el.type === "checkbox" ? el.checked : el.value;
+    if (bind === "thickness") val = Number(val);
+    setPath(state, bind, val);
+    if (state.errors[bind]) { delete state.errors[bind]; }
+    if (bind === "projectType") onProjectType();
+    if (bind === "driveKind" && val === "replacement" && state.tearOut === "no") state.tearOut = "yes";
+    if (el.getAttribute("data-rerender")) { render({ keepFocus: true }); return; }
+    // Live bits that don't need a full re-render (keeps the keyboard open on phones).
+    var ta = document.getElementById("total-area");
+    if (ta) ta.textContent = totalAreaText();
+    if (bind === "zip") { var zm = document.getElementById("zip-msg"); if (zm) zm.innerHTML = zipMsg(); }
+  }
+
+  function onProjectType() {
+    var t = pt();
+    state.thickness = t.unit === "step" ? null : t.defaultThickness;
+    state.reinforcement = t.defaultReinforcement && cfg.reinforcement[t.defaultReinforcement] ? t.defaultReinforcement : CE.entries(cfg.reinforcement)[0][0];
+    if (t.unit === "step") delete state.addOns.steps;
+  }
+
+  function onClick(ev) {
+    var b = ev.target.closest("[data-action]");
+    if (!b) return;
+    var a = b.getAttribute("data-action"), i = Number(b.getAttribute("data-i"));
+    if (a === "next") next();
+    else if (a === "back") go(state.step - 1);
+    else if (a === "submit") submit();
+    else if (a === "visit") requestVisit();
+    else if (a === "restart") { state.step = 0; state.estimate = null; state.ref = ""; state.leadSent = false; state.failures = 0; state.visit = "idle"; state.photos = []; go(0); }
+    else if (a === "add-section") { state.sections.push({ mode: "dims", length: "", width: "", sqft: "" }); render(); var f = document.getElementById("sec-" + (state.sections.length - 1) + "-l"); if (f) f.focus(); }
+    else if (a === "remove-section") { state.sections.splice(i, 1); render(); }
+    else if (a === "section-mode") { state.sections[i].mode = b.getAttribute("data-mode"); render(); }
+    else if (a === "remove-photo") { URL.revokeObjectURL(state.photos[i].url); state.photos.splice(i, 1); render(); }
+  }
+
+  $app.addEventListener("input", function (ev) {
+    if (ev.target.type === "radio" || ev.target.type === "checkbox") return; // handled on "change"
+    onInput(ev);
+  });
+  $app.addEventListener("change", function (ev) {
+    if (ev.target.id === "photo-input") { addPhotos(ev.target.files); ev.target.value = ""; return; }
+    if (ev.target.type === "radio" || ev.target.type === "checkbox") onInput(ev);
+  });
+  $app.addEventListener("click", onClick);
+  $app.addEventListener("keydown", function (ev) {
+    // Enter in a text field moves forward instead of doing nothing.
+    if (ev.key === "Enter" && ev.target.tagName === "INPUT" && /text|tel|email|number/.test(ev.target.type)) {
+      ev.preventDefault();
+      if (state.step === 3) submit(); else if (state.step < 3) next();
+    }
+  });
+  if (embedded && "ResizeObserver" in window) new ResizeObserver(function () { notifyParent(); }).observe(document.body);
+
+  // ---------- boot ----------
+  loadConfig().then(function (c) {
+    var problems = CE.validateConfig(c);
+    if (problems.length) throw new Error("config.json has problems:<ul><li>" + problems.map(esc).join("</li><li>") + "</li></ul>");
+    cfg = c;
+    applyBranding();
+    render();
+  }).catch(function (e) {
+    var fileHint = location.protocol === "file:" ? "<p>You opened this file directly from your computer, so the browser blocked it from reading <code>config.json</code>. Run a local web server in this folder (for example <code>npx serve</code> or <code>python3 -m http.server</code>) and open the address it prints.</p>" : "";
+    $app.innerHTML = '<div class="config-error"><strong>The estimator couldn\'t start.</strong><p>' + (String(e.message).indexOf("<ul>") > -1 ? e.message : esc(e.message)) + "</p>" + fileHint + "</div>";
+    notifyParent();
+  });
+})();
+</script>
+</body>
+</html>

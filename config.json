@@ -13,11 +13,18 @@
   },
 
   "branding": {
-    "_note": "6-digit hex colors. 'primary' is buttons and headings; 'accent' is highlights.",
-    "primary": "#1e3a5f",
-    "primaryDark": "#142a45",
-    "accent": "#f28c28",
-    "background": "#f5f6f8"
+    "_note": "6-digit hex colors. primary = buttons, headings and picked options (charcoal). primaryDark = header and hover. accent = stripes and the main call-to-action button (safety yellow). accentInk = text on the accent color. background = page. card = panels. text / muted = main and secondary text. line = borders. selected = background of a picked option. radius = corner roundness, e.g. \"3px\".",
+    "primary": "#2b2f33",
+    "primaryDark": "#1d2023",
+    "accent": "#f2b705",
+    "accentInk": "#1d2023",
+    "background": "#e3e4e1",
+    "card": "#fbfbf9",
+    "text": "#22262a",
+    "muted": "#5b6167",
+    "line": "#c8cac5",
+    "selected": "#fff6d6",
+    "radius": "3px"
   },
 
   "serviceArea": {

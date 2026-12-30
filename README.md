@@ -1,14 +1,16 @@
 # Concrete Cost Estimator
 
-A homeowner-facing ballpark estimator for concrete contractors. It asks about the project in 4 short steps, collects contact details, then shows a price **range** with a line-item breakdown. The lead and the full estimate are emailed to the contractor.
+A homeowner-facing ballpark estimator for concrete contractors. It asks about the project in 4 short steps, collects contact details, then shows a price **range** with a line-item breakdown. The lead and the full estimate are emailed to the contractor, sent to a lead dashboard, or both.
 
 It's one HTML file (`index.html`) plus one settings file (`config.json`). Each contractor gets their own copy of `config.json`. Nobody edits the code.
 
 ```
 index.html           the estimator (HTML, CSS and JS in one file)
 config.json          business info, colors, service ZIPs, and every price
+cost.html            price guide for search engines and AI assistants (generated, don't edit)
+tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
 embed-example.html   shows the estimator dropped into an existing website
-tests/               pricing tests: node --test tests/engine.test.mjs
+tests/               node --test tests/engine.test.mjs tests/seo.test.mjs
 ```
 
 > **Every price in `config.json` is a PLACEHOLDER.** Replace them all with the contractor's real numbers before going live.
@@ -25,6 +27,9 @@ Open `config.json` in any text editor. Change the numbers, keep the punctuation.
 | `branding` | `primary` (buttons and headings), `primaryDark` (hover), `accent` (highlights). Use 6-digit hex codes like `#1e3a5f`. |
 | `serviceArea.zips` | ZIP codes you serve. Requests from other ZIPs still come through, flagged as "outside service area". |
 | `lead.endpoint` | Where leads go. See **Getting leads by email** below. Empty means demo mode. |
+| `lead.hubEndpoint` | Optional. Also sends each lead to the lead dashboard. See **Sending leads to the dashboard** below. |
+| `lead.smsConsentText` | Wording next to the box a homeowner ticks to get texts. Only shown when `hubEndpoint` is set. |
+| `seo` | Service area name, typical job sizes and `indexable`. See **Search engines and AI assistants** below. |
 | `lead.allowPhotos` | `true` lets homeowners attach up to `maxPhotos` photos. Set it to `false` if your form plan doesn't accept file uploads. |
 | `lead.bookingUrl` | Optional scheduling link. Empty means "Book a free on-site estimate" emails you a visit request instead. |
 | `projectTypes.*.basePerSqFt` | **Your installed cost per sq ft with a broom finish**, by thickness (`"4"`, `"5"`, `"6"`). `thicknessOptions` controls which thicknesses are offered, and `defaultThickness` picks the starting one. |
@@ -65,7 +70,38 @@ Each lead email includes the homeowner's name, phone, email, address, ZIP (flagg
 
 Nothing personal ever goes in the page URL: details are only sent by secure POST. A hidden honeypot field filters out simple spam bots.
 
-**Demo mode.** With `lead.endpoint` empty, nothing is sent. A banner says so, and the results page has a "see the email the contractor would receive" section, which is handy for sales demos.
+**Demo mode.** With both `lead.endpoint` and `lead.hubEndpoint` empty, nothing is sent. A banner says so, and the results page has a "see the email the contractor would receive" section, which is handy for sales demos.
+
+---
+
+## Sending leads to the dashboard
+
+The [intake portal](https://github.com/jamesrflaherty-bit/agency-intake-portal) can act as a lead dashboard. It alerts the contractor by email and text right away, sends the homeowner their range, follows up, asks for a review after the job, and emails a monthly report.
+
+1. In the portal's config, add this estimator's address (for example `https://acme-estimator.netlify.app`) to `estimator.allowedOrigins`.
+2. Here, set `lead.hubEndpoint` to `https://YOUR-HUB/api/estimator-lead`.
+3. Submit a test estimate and check that it shows up in the dashboard.
+
+You can use `endpoint`, `hubEndpoint`, or both. With both, the homeowner sees a success message if either one got the lead. Photos only go to `endpoint`, so the photo upload is hidden when `hubEndpoint` is used alone.
+
+Homeowners only get texts if they tick the box. It starts unticked, and they can get their estimate without it.
+
+---
+
+## Search engines and AI assistants
+
+Most AI assistants don't run JavaScript, so on its own the estimator looks blank to them. `tools/build-seo.mjs` writes plain HTML they can read: a short summary under the estimator, business details, and `cost.html`, a price guide priced by the same engine.
+
+**Run it after any change to `config.json`**, then upload the changed files:
+```
+node tools/build-seo.mjs
+```
+
+- Set `seo.siteUrl` to the estimator's address, `seo.areaName` to the area served, and `seo.pricesAsOf` to the month you last checked your prices.
+- `seo.examples` are the job sizes shown in the guide.
+- Leave `seo.indexable` as `false` until the prices and business details are real. Until then the pages tell search engines to stay away, and the guide is labeled as a demo.
+- The guide shows typical ranges without asking for contact details. If you'd rather keep all prices behind the form, set `seo.costGuide` to `false`, run the command again, and delete `cost.html`.
+- These pages describe one business. If you host several contractors from one folder with `?config=`, only the one in `config.json` gets them. Give a contractor their own copy if they want to be found in search.
 
 ---
 

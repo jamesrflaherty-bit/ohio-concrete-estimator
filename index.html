@@ -4,7 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Concrete Cost Estimator</title>
+<!-- SEO:START  Generated from config.json by tools/build-seo.mjs. Don't edit by hand. -->
+<title>Concrete cost estimator | Summit Ridge Concrete (Demo)</title>
+<meta name="description" content="Get a ballpark price for a concrete driveway, patio, sidewalk, garage floor or steps in Medina County, Ohio. Takes about 2 minutes.">
+<link rel="canonical" href="https://ohio-concrete-estimator.netlify.app/">
+<meta name="robots" content="noindex">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "GeneralContractor",
+ "@id": "https://ohio-concrete-estimator.netlify.app/#business",
+ "name": "Summit Ridge Concrete (Demo)",
+ "description": "Driveways, patios & flatwork in Wadsworth and Medina County",
+ "url": "https://example.com",
+ "telephone": "(330) 555-0187",
+ "email": "estimates@example.com",
+ "address": {
+  "@type": "PostalAddress",
+  "addressLocality": "Wadsworth",
+  "addressRegion": "OH",
+  "addressCountry": "US"
+ },
+ "areaServed": [
+  "Medina County, OH",
+  "Wadsworth, OH"
+ ],
+ "hasOfferCatalog": {
+  "@type": "OfferCatalog",
+  "name": "Concrete work",
+  "itemListElement": [
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Driveway",
+     "description": "New or replacement driveway"
+    }
+   },
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Patio",
+     "description": "Backyard patio or pad"
+    }
+   },
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Sidewalk / walkway",
+     "description": "Front walk, side path or public sidewalk"
+    }
+   },
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Garage floor",
+     "description": "New slab or floor replacement"
+    }
+   },
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Driveway apron",
+     "description": "Where the driveway meets the street"
+    }
+   },
+   {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Service",
+     "name": "Steps",
+     "description": "Front or back concrete steps"
+    }
+   }
+  ]
+ }
+}
+</script>
+<!-- SEO:END -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -302,6 +383,14 @@
   footer.foot .fn { font-weight: 700; color: var(--text); }
   footer.foot .fine { font-size: 12px; margin-top: 4px; }
 
+  .sms-ok { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; padding: 8px 0; margin-bottom: 6px; cursor: pointer; }
+  .sms-ok input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--primary); }
+
+  /* Plain-HTML summary under the estimator. Readable without JavaScript; hidden when embedded. */
+  .about { max-width: var(--maxw); margin: 8px auto 0; padding: 16px; font-size: 15px; }
+  .about h2 { font-size: 18px; }
+  .about ul { margin: 0 0 12px; padding-left: 20px; }
+
   .hp { position: absolute; left: -9999px; }
   .config-error { border: 2px solid var(--danger); background: #fff; color: var(--danger); border-radius: 12px; padding: 16px; }
   .config-error code { background: #fde8e8; padding: 1px 4px; border-radius: 4px; }
@@ -314,6 +403,21 @@
 <div id="banner"></div>
 <header class="top"><div class="top-in" id="top"></div></header>
 <main class="wrap" id="app" aria-live="polite"><p class="lead">Loading estimator…</p></main>
+<!-- ABOUT:START  Generated from config.json by tools/build-seo.mjs. Don't edit by hand. -->
+<section class="about" id="about">
+<h2>Concrete work in Medina County, Ohio</h2>
+<p>Summit Ridge Concrete (Demo): Driveways, patios &amp; flatwork in Wadsworth and Medina County. Call <a href="tel:3305550187">(330) 555-0187</a> for a free on-site quote.</p>
+<ul>
+<li><strong>Driveway:</strong> New or replacement driveway</li>
+<li><strong>Patio:</strong> Backyard patio or pad</li>
+<li><strong>Sidewalk / walkway:</strong> Front walk, side path or public sidewalk</li>
+<li><strong>Garage floor:</strong> New slab or floor replacement</li>
+<li><strong>Driveway apron:</strong> Where the driveway meets the street</li>
+<li><strong>Steps:</strong> Front or back concrete steps</li>
+</ul>
+<p><a href="cost.html">See typical concrete prices in Medina County, Ohio</a></p>
+</section>
+<!-- ABOUT:END -->
 <footer class="foot" id="foot"></footer>
 
 <!--
@@ -665,6 +769,7 @@ var CE = (function () {
     timeline: "",
     contact: { name: "", phone: "", email: "", address: "" },
     hp: "",
+    smsConsent: false,
     photos: [], // { blob, name, url }
     errors: {},
     sending: false,
@@ -681,6 +786,8 @@ var CE = (function () {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
   function telHref(p) { return "tel:" + String(p).replace(/[^\d+]/g, ""); }
+  // Leads can go to a form service (lead.endpoint), a lead hub (lead.hubEndpoint), or both.
+  function isLive() { var L = (cfg && cfg.lead) || {}; return !!(L.endpoint || L.hubEndpoint); }
   function digits(s) { return String(s || "").replace(/\D/g, ""); }
   function makeRef() {
     var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
@@ -750,7 +857,7 @@ var CE = (function () {
       "<div>" + esc(SITE_COPY.serviceArea) + (biz.phone ? " · " + '<a href="' + esc(telHref(biz.phone)) + '">' + esc(biz.phone) + "</a>" : "") + "</div>" +
       (biz.licenseLine ? "<div>" + esc(biz.licenseLine) + "</div>" : "") +
       '<div class="fine">' + esc(SITE_COPY.footerNote) + "</div>";
-    if (!cfg.lead || !cfg.lead.endpoint) {
+    if (!isLive()) {
       document.getElementById("banner").innerHTML = '<span class="demo-pill" title="Set lead.endpoint in config.json to go live"><span class="dot" aria-hidden="true"></span>Demo mode · requests are not sent</span>';
     }
   }
@@ -930,12 +1037,14 @@ var CE = (function () {
   // Step 4: contact + photos (price is shown only after this is sent)
   function stepContact() {
     var c = state.contact, L = cfg.lead || {};
+    // Only the form service takes photos, so don't ask for them when leads go to the hub alone.
+    var photosOn = L.allowPhotos && !(L.hubEndpoint && !L.endpoint);
     var h = "<h2>Where should we send your estimate?</h2><p class=\"lead\">Your price range appears on the next screen. We'll also send a copy to " + esc(cfg.business.name) + " so they can follow up.</p>";
     h += input("c-name", "contact.name", "Full name", c.name, 'type="text" autocomplete="name"');
     h += input("c-phone", "contact.phone", "Phone", c.phone, 'type="tel" autocomplete="tel" inputmode="tel"');
     h += input("c-email", "contact.email", "Email", c.email, 'type="email" autocomplete="email" inputmode="email"');
     h += input("c-address", "contact.address", "Project address", c.address, 'type="text" autocomplete="street-address" placeholder="Street address, city"');
-    if (L.allowPhotos) {
+    if (photosOn) {
       var max = L.maxPhotos || 4;
       h += '<div class="field"><span class="label">Photos <span class="hint">(optional, up to ' + max + ")</span></span>";
       h += '<div class="photos">' + state.photos.map(function (p, i) { return '<div class="thumb"><img src="' + p.url + '" alt="Photo ' + (i + 1) + '"><button type="button" aria-label="Remove photo ' + (i + 1) + '" data-action="remove-photo" data-i="' + i + '"><span aria-hidden="true">×</span></button></div>'; }).join("") + "</div>";
@@ -945,6 +1054,10 @@ var CE = (function () {
       h += err("photos") + "</div>";
     }
     h += '<input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" id="hp" data-bind="hp" value="">';
+    // Texting needs its own unticked box: agreeing to be contacted isn't consent to automated texts.
+    if (L.hubEndpoint && L.smsConsentText) {
+      h += '<label class="sms-ok" for="sms-ok"><input type="checkbox" id="sms-ok" data-bind="smsConsent"' + (state.smsConsent ? " checked" : "") + "><span>" + esc(L.smsConsentText) + "</span></label>";
+    }
     h += '<p class="hint">' + esc(L.consentText || "") + "</p>";
     if (state.sendError) h += '<div class="warn" role="alert">' + esc(state.sendError) + "</div>";
     return h + nav("See my estimate", "submit");
@@ -995,7 +1108,7 @@ var CE = (function () {
 
     h += '<p class="disclaimer"><strong>This is an estimate only, not a quote or contract.</strong> Prices are based on the information you entered and typical conditions in our area. Your final price is set after a free on-site visit, where we check measurements, soil, slope, drainage, access and any permit requirements. Material prices can change.</p>';
     h += '<p class="ref">Reference ' + esc(state.ref) + ' · <button type="button" class="linkbtn" data-action="restart">Start a new estimate</button></p>';
-    if (!L.endpoint && state.leadText) {
+    if (!isLive() && state.leadText) {
       h += '<details class="demo"><summary>Demo mode: see the email ' + esc(biz.name) + " would receive</summary><pre>" + esc(state.leadText) + "</pre></details>";
     }
     return h;
@@ -1071,9 +1184,43 @@ var CE = (function () {
     try { var u = new URL(document.referrer || location.href); return u.origin + u.pathname; } catch (e) { return ""; }
   }
 
-  function post(fields, withPhotos) {
+  function post(fields, withPhotos, kind, est) {
     var L = cfg.lead || {};
-    if (!L.endpoint) return new Promise(function (res) { setTimeout(function () { res(true); }, 500); }); // demo mode
+    if (!isLive()) return new Promise(function (res) { setTimeout(function () { res(true); }, 500); }); // demo mode
+    var hub = L.hubEndpoint ? postHub(kind, est) : null;
+    if (!L.endpoint) return hub;
+    var form = postForm(fields, withPhotos);
+    if (!hub) return form;
+    // Both are set: the homeowner is told it worked if either one got the lead.
+    return Promise.all([form, hub]).then(function (r) { return r[0] || r[1]; });
+  }
+
+  // Same lead as JSON to the lead hub (dashboard, instant text to the owner, follow-ups).
+  // Photos are not sent here; they only go to the form service.
+  function postHub(kind, est) {
+    var L = cfg.lead, c = state.contact;
+    var body = {
+      kind: kind,
+      contact: { name: c.name.trim().slice(0, 120), email: c.email.trim(), phone: c.phone, address: c.address.trim().slice(0, 200), zip: state.zip },
+      smsConsent: !!(state.smsConsent && L.smsConsentText),
+      smsConsentText: state.smsConsent ? L.smsConsentText || "" : "",
+      estimate: {
+        ref: state.ref, project: pt().label, low: est.low, high: est.high, summary: state.leadText.slice(0, 8000),
+        timeline: { asap: "As soon as possible", "1_3_months": "In 1-3 months", researching: "Just researching" }[state.timeline] || "",
+        outsideServiceArea: !!est.outsideArea
+      },
+      pageUrl: pageUrl(),
+      website: state.hp
+    };
+    var ctl = "AbortController" in window ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : null;
+    return fetch(L.hubEndpoint, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r.ok; })
+      .catch(function () { if (timer) clearTimeout(timer); return false; });
+  }
+
+  function postForm(fields, withPhotos) {
+    var L = cfg.lead;
     var fd = new FormData();
     Object.keys(fields).forEach(function (k) { fd.append(k, fields[k]); });
     if (withPhotos) state.photos.forEach(function (p, i) { fd.append("photo" + (i + 1), p.blob, p.name); });
@@ -1106,7 +1253,7 @@ var CE = (function () {
       project: pt().label, estimate_range: CE.money(est.low) + " - " + CE.money(est.high),
       reference: state.ref, outside_service_area: est.outsideArea ? "YES" : "no",
       message: text, _gotcha: ""
-    }, !!L.allowPhotos).then(function (ok) {
+    }, !!L.allowPhotos, "estimate", est).then(function (ok) {
       state.sending = false;
       if (ok) {
         state.leadSent = true;
@@ -1130,7 +1277,7 @@ var CE = (function () {
       name: c.name, email: c.email, phone: c.phone, address: c.address, reference: state.ref,
       message: c.name + " asked for a free on-site estimate.\nPhone: " + c.phone + "\nAddress: " + c.address + "\nReference: " + state.ref + " (see the earlier estimate email for details)",
       _gotcha: ""
-    }, false).then(function (ok) { state.visit = ok ? "done" : "error"; render(); });
+    }, false, "visit", state.estimate).then(function (ok) { state.visit = ok ? "done" : "error"; render(); });
   }
 
   // ---------- photos ----------
@@ -1230,6 +1377,10 @@ var CE = (function () {
     var problems = CE.validateConfig(c);
     if (problems.length) throw new Error("config.json has problems:<ul><li>" + problems.map(esc).join("</li><li>") + "</li></ul>");
     cfg = c;
+    // The summary below the form is built from config.json. Hide it inside other sites
+    // and when a different contractor's file is loaded, where it would be wrong.
+    var about = document.getElementById("about");
+    if (about && (embedded || configUrl() !== "config.json")) about.remove();
     applyBranding();
     render();
   }).catch(function (e) {

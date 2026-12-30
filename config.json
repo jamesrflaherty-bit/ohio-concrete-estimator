@@ -33,15 +33,35 @@
     "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
   },
 
+  "seo": {
+    "_note": "Used by tools/build-seo.mjs to write the cost guide (cost.html) and the summary search engines and AI assistants read. Run it again after ANY change to this file. indexable: set to true only once the prices and business details above are real. siteUrl: where the estimator is hosted, with a trailing slash. examples: typical job sizes to price; set 'steps' for steps and 'sqft' for everything else.",
+    "indexable": false,
+    "costGuide": true,
+    "siteUrl": "https://ohio-concrete-estimator.netlify.app/",
+    "areaName": "Medina County, Ohio",
+    "areasServed": ["Medina County, OH", "Wadsworth, OH"],
+    "pricesAsOf": "December 2026",
+    "examples": [
+      { "projectType": "driveway", "sqft": 600, "size": "Two-car driveway, about 600 sq ft" },
+      { "projectType": "patio", "sqft": 300, "size": "Patio, about 300 sq ft (15 x 20)" },
+      { "projectType": "garage_floor", "sqft": 440, "size": "Two-car garage floor, about 440 sq ft" },
+      { "projectType": "sidewalk", "sqft": 160, "size": "Front walk, about 160 sq ft (4 x 40)" },
+      { "projectType": "apron", "sqft": 180, "size": "Driveway apron, about 180 sq ft" },
+      { "projectType": "steps", "steps": 4, "size": "Four steps, 4 ft wide" }
+    ]
+  },
   "lead": {
     "_note": "endpoint: your form service URL, e.g. https://formspree.io/f/abcdwxyz. Leave empty for DEMO MODE (nothing is sent; the page shows what the email would contain). Photo uploads need a plan that accepts file attachments (Formspree paid plans, Basin, etc.). Set allowPhotos to false on a free plan.",
     "endpoint": "",
+    "_hubNote": "Optional. hubEndpoint also sends each lead to the lead hub dashboard, which texts and emails you right away and follows up for you, e.g. https://YOUR-HUB/api/estimator-lead. Works with or without 'endpoint'. smsConsentText is the wording next to the unticked box that lets the homeowner agree to texts; it only shows when hubEndpoint is set. Without that tick, no texts are sent to them.",
+    "hubEndpoint": "",
+    "smsConsentText": "Yes, text me about my estimate, including automated follow-ups. Message and data rates may apply. Reply STOP to opt out. Not required to get an estimate.",
     "subjectPrefix": "New concrete estimate request",
     "allowPhotos": true,
     "maxPhotos": 4,
     "bookingUrl": "",
     "_bookingNote": "Optional scheduling link (Calendly, Jobber request form, etc.). If empty, the 'Book a free on-site estimate' button sends the contractor a visit request instead.",
-    "consentText": "By submitting, you agree that we may contact you by phone, text or email about your project. No spam, ever."
+    "consentText": "By submitting, you agree that we may contact you about your project. No spam, ever."
   },
 
   "pricing": {

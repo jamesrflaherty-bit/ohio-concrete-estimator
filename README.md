@@ -4,13 +4,19 @@ A homeowner-facing ballpark estimator for concrete contractors. It asks about th
 
 It's one HTML file (`index.html`) plus one settings file (`config.json`). Each contractor gets their own copy of `config.json`. Nobody edits the code.
 
+The page draws the customer's own job as they answer: the lot, the slab to scale, a cutaway of the layers. The same idea runs through three more estimators in this repo: [fence, roof and septic](#fence-roof-and-septic-estimators).
+
 ```
 index.html           the estimator (HTML, CSS and JS in one file)
 config.json          business info, colors, service ZIPs, and every price
 cost.html            price guide for search engines and AI assistants (generated, don't edit)
+kit/                 shared look and drawing code. build-seo.mjs copies it into index.html
 tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
+fence/ roof/ septic/ the other estimators, each with its own config.json
+tools.html           one page showing all four, for sales calls (generated)
+tools/build-trades.mjs  writes the pages in those folders and tools.html
 embed-example.html   shows the estimator dropped into an existing website
-tests/               node --test tests/engine.test.mjs tests/seo.test.mjs
+tests/               node --test tests/*.mjs
 ```
 
 > **Every price in `config.json` is a PLACEHOLDER.** Replace them all with the contractor's real numbers before going live.
@@ -23,7 +29,7 @@ Open `config.json` in any text editor. Change the numbers, keep the punctuation.
 
 | Section | What to change |
 |---|---|
-| `business` | Name, phone, email, website, address, license line. `logoUrl` is optional; use a link to a PNG or SVG, or leave it blank to show initials. |
+| `business` | Name, phone, email, website, address, license line. `logoUrl` is optional; use a link to a PNG or SVG, or leave it blank to show the name. |
 | `branding` | `primary` (buttons and headings), `primaryDark` (hover), `accent` (highlights). Use 6-digit hex codes like `#1e3a5f`. |
 | `serviceArea.zips` | ZIP codes you serve. Requests from other ZIPs still come through, flagged as "outside service area". |
 | `lead.endpoint` | Where leads go. See **Getting leads by email** below. Empty means demo mode. |
@@ -149,6 +155,25 @@ Put each contractor's settings next to `index.html` as its own file, e.g. `acme.
 If a host can't serve two files, paste the contents of `config.json` into the `<script id="estimator-config" type="application/json">` tag described near the bottom of `index.html`.
 
 ---
+
+## Fence, roof and septic estimators
+
+Each folder is a full estimator with its own `config.json` (prices, colors, ZIPs, lead settings) and `trade.js` (questions, price rules, drawings). They share `kit/`, so **upload the trade's folder and `kit/` side by side**.
+
+| Folder | What the customer sees | Main price settings |
+|---|---|---|
+| `fence/` | Their yard from above with each side measured, then the fence to scale | `prices.styles.*.perFoot` by height, gates, slope, removal |
+| `roof/` | Their house at its real size, pitch and stories, then the roof layers | `prices.materials.*.perSquare`, tear-off, ice barrier, decking |
+| `septic/` | Their system cut open: tank, sludge, buried lids, field | `prices.pump` by tank size, digging, hose, inspection, riser |
+
+`lead`, `serviceArea`, `branding` and `pricing` work the same as the concrete estimator. Leave `lead.endpoint` and `lead.hubEndpoint` empty for demo mode. After changing a config, `trade.js` or anything in `kit/`, run both:
+
+```
+node tools/build-seo.mjs
+node tools/build-trades.mjs
+```
+
+To embed one, use the snippet in Option B with the folder's address. **All prices are placeholders** and the pages tell search engines not to list them until `seo.indexable` is `true`.
 
 ## Pitching with the demo
 - Rename `business.name` to the prospect's company and set `branding.primary` to their brand color. Then the demo looks like theirs.

@@ -22,16 +22,16 @@
     <div id="concrete-estimator"></div>
     <script>
     (function () {
-      var src = "index.html"; // Change to the full URL where the estimator is hosted, e.g. https://estimates.example.com/
+      var src = "index.html"; // Change to the full URL where the estimator is hosted, e.g. https://estimates.example.com/ (or .../fence/, .../roof/, .../septic/)
       var box = document.getElementById("concrete-estimator");
       var f = document.createElement("iframe");
       f.src = src;
       f.title = "Concrete cost estimator";
       f.setAttribute("allow", "clipboard-write");
-      f.style.cssText = "display:block;width:100%;min-height:720px;border:0;border-radius:12px;background:transparent";
+      f.style.cssText = "display:block;width:100%;min-height:720px;border:0;background:transparent";
       box.appendChild(f);
       window.addEventListener("message", function (e) {
-        if (e.source !== f.contentWindow || !e.data || e.data.type !== "concrete-estimator") return;
+        if (e.source !== f.contentWindow || !e.data || !/-estimator$/.test(e.data.type)) return;
         if (e.data.height) f.style.height = e.data.height + "px";
         if (e.data.scrollToTop) box.scrollIntoView({ behavior: "smooth", block: "start" });
       });

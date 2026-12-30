@@ -1,0 +1,319 @@
+{
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
+  "business": {
+    "name": "Split Oak Fence (Demo)",
+    "tagline": "Wood, vinyl, chain link and aluminum fence, built to your yard",
+    "phone": "(330) 555-0163",
+    "email": "estimates@example.com",
+    "website": "https://example.com",
+    "address": "Medina, OH",
+    "serviceLine": "Serving Medina County and Northeast Ohio",
+    "licenseLine": "Demo business for illustration only.",
+    "_trustNote": "Up to three short facts shown under the headline. Only list what is true for this business.",
+    "trust": [
+      "Free on-site quotes",
+      "Local to Northeast Ohio",
+      "No obligation"
+    ],
+    "logoUrl": ""
+  },
+  "branding": {
+    "_note": "6-digit hex colors. primary = buttons and picked options. primaryDark = header. accent = the main call button. accentInk = text on the accent color. background = lower page sections. card = the form. selected = background of a picked option.",
+    "primary": "#37472f",
+    "primaryDark": "#263220",
+    "accent": "#d08b45",
+    "accentInk": "#1d1608",
+    "background": "#e4e7e2",
+    "card": "#fbfcfa",
+    "text": "#22262a",
+    "muted": "#565d58",
+    "line": "#c7ccc4",
+    "radius": "3px",
+    "selected": "#fbeedd"
+  },
+  "serviceArea": {
+    "_note": "PLACEHOLDER service area. Leads outside the list are still accepted but flagged.",
+    "zips": [
+      "44212",
+      "44215",
+      "44233",
+      "44235",
+      "44251",
+      "44253",
+      "44254",
+      "44256",
+      "44258",
+      "44273",
+      "44274",
+      "44275",
+      "44280",
+      "44281",
+      "44282",
+      "44203",
+      "44216",
+      "44230",
+      "44270",
+      "44321",
+      "44333",
+      "44136"
+    ],
+    "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
+  },
+  "seo": {
+    "_note": "Used by tools/build-trades.mjs to write index.html and cost.html. indexable: set to true only once the prices and business details are real.",
+    "indexable": false,
+    "siteUrl": "https://ohio-concrete-estimator.netlify.app/fence/",
+    "areaName": "Medina County, Ohio",
+    "areasServed": [
+      "Medina County, OH"
+    ],
+    "pricesAsOf": "December 2026",
+    "examples": [
+      {
+        "label": "Wood privacy fence",
+        "size": "6 ft wood privacy fence, 200 ft with one gate",
+        "answers": {
+          "ptype": "privacy",
+          "height": "6",
+          "material": "wood",
+          "measure": "sides",
+          "left": "50",
+          "back": "80",
+          "right": "50",
+          "front": "20",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "Vinyl privacy fence",
+        "size": "6 ft vinyl privacy fence, 200 ft with one gate",
+        "answers": {
+          "ptype": "privacy",
+          "height": "6",
+          "material": "vinyl",
+          "measure": "sides",
+          "left": "50",
+          "back": "80",
+          "right": "50",
+          "front": "20",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "Picket fence",
+        "size": "4 ft wood picket, 100 ft with one gate",
+        "answers": {
+          "ptype": "picket",
+          "material": "wood",
+          "height": "4",
+          "measure": "total",
+          "total": "100",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "Chain link fence",
+        "size": "4 ft chain link, 200 ft with one gate",
+        "answers": {
+          "ptype": "chain_link",
+          "material": "chain",
+          "height": "4",
+          "measure": "total",
+          "total": "200",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "Split rail fence",
+        "size": "4 ft split rail, 200 ft, no gate",
+        "answers": {
+          "ptype": "split_rail",
+          "height": "4",
+          "measure": "total",
+          "total": "200",
+          "walkGates": "0"
+        }
+      },
+      {
+        "label": "Aluminum fence",
+        "size": "4 ft aluminum, 200 ft with one gate",
+        "answers": {
+          "ptype": "aluminum",
+          "height": "4",
+          "measure": "total",
+          "total": "200",
+          "walkGates": "1"
+        }
+      }
+    ],
+    "compareCaption": "200 ft of wood privacy fence with one gate.",
+    "compare": [
+      {
+        "label": "4 ft tall",
+        "answers": {
+          "ptype": "privacy",
+          "height": "4",
+          "material": "wood",
+          "measure": "sides",
+          "left": "50",
+          "back": "80",
+          "right": "50",
+          "front": "20",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "6 ft tall",
+        "answers": {
+          "ptype": "privacy",
+          "height": "6",
+          "material": "wood",
+          "measure": "sides",
+          "left": "50",
+          "back": "80",
+          "right": "50",
+          "front": "20",
+          "walkGates": "1"
+        }
+      },
+      {
+        "label": "8 ft tall",
+        "note": "Check local rules first",
+        "answers": {
+          "ptype": "privacy",
+          "height": "8",
+          "material": "wood",
+          "measure": "sides",
+          "left": "50",
+          "back": "80",
+          "right": "50",
+          "front": "20",
+          "walkGates": "1"
+        }
+      }
+    ]
+  },
+  "lead": {
+    "_note": "endpoint: form service URL (Formspree, Basin). hubEndpoint: the lead hub, e.g. https://YOUR-HUB/api/estimator-lead. Leave both empty for DEMO MODE. smsConsentText shows next to an unticked box when hubEndpoint is set; without that tick, no texts are sent to them.",
+    "endpoint": "",
+    "hubEndpoint": "",
+    "smsConsentText": "Yes, text me about my estimate, including automated follow-ups. Message and data rates may apply. Reply STOP to opt out. Not required to get an estimate.",
+    "subjectPrefix": "New fence estimate request",
+    "allowPhotos": true,
+    "maxPhotos": 4,
+    "bookingUrl": "",
+    "consentText": "By submitting, you agree that we may contact you about your project. No spam, ever."
+  },
+  "pricing": {
+    "_note": "PLACEHOLDER percentages. Markups compound: cost x (1 + overhead) x (1 + profit) x (1 + contingency).",
+    "overheadPct": 10,
+    "profitPct": 12,
+    "contingencyPct": 5,
+    "minimumJob": 1200,
+    "range": {
+      "lowPct": 10,
+      "highPct": 15,
+      "roundTo": 50
+    }
+  },
+  "projectTypes": {
+    "privacy": {
+      "label": "Privacy fence",
+      "description": "Solid panels, nothing to see through"
+    },
+    "picket": {
+      "label": "Picket fence",
+      "description": "Low and open, good for front yards"
+    },
+    "chain_link": {
+      "label": "Chain link fence",
+      "description": "Lowest price, good for dogs"
+    },
+    "split_rail": {
+      "label": "Split rail fence",
+      "description": "Marks the line without blocking the view"
+    },
+    "aluminum": {
+      "label": "Aluminum fence",
+      "description": "Looks like iron, won't rust"
+    }
+  },
+  "prices": {
+    "_note": "PLACEHOLDER costs. perFoot = installed cost per foot of fence by height in feet, posts and labor included. Only the heights listed are offered.",
+    "styles": {
+      "privacy": {
+        "perFoot": {
+          "wood": {
+            "4": 17,
+            "6": 22,
+            "8": 31
+          },
+          "vinyl": {
+            "4": 22,
+            "6": 27,
+            "8": 38
+          }
+        }
+      },
+      "picket": {
+        "perFoot": {
+          "wood": {
+            "3": 14,
+            "4": 16
+          },
+          "vinyl": {
+            "3": 20,
+            "4": 23
+          }
+        }
+      },
+      "chain_link": {
+        "perFoot": {
+          "chain": {
+            "4": 12,
+            "5": 13.5,
+            "6": 15.5
+          },
+          "coated": {
+            "4": 15,
+            "5": 17,
+            "6": 19.5
+          }
+        }
+      },
+      "split_rail": {
+        "perFoot": {
+          "wood": {
+            "3": 12.5,
+            "4": 14
+          }
+        }
+      },
+      "aluminum": {
+        "perFoot": {
+          "aluminum": {
+            "4": 30,
+            "5": 34,
+            "6": 39
+          }
+        }
+      }
+    },
+    "walkGate": 300,
+    "driveGate": 750,
+    "slopePct": {
+      "flat": 0,
+      "some": 8,
+      "steep": 18
+    },
+    "diggingPerFoot": {
+      "easy": 0,
+      "hard": 4,
+      "unsure": 0
+    },
+    "removalPerFoot": 4,
+    "stainPerSqFt": 0.6,
+    "postCap": 7,
+    "digGuardPerFoot": 5
+  }
+}

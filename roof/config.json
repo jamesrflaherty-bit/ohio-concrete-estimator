@@ -1,0 +1,278 @@
+{
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
+  "business": {
+    "name": "North Gable Roofing (Demo)",
+    "tagline": "Roof replacement for homes and garages",
+    "phone": "(330) 555-0142",
+    "email": "estimates@example.com",
+    "website": "https://example.com",
+    "address": "Medina, OH",
+    "serviceLine": "Serving Medina County and Northeast Ohio",
+    "licenseLine": "Demo business for illustration only.",
+    "_trustNote": "Up to three short facts shown under the headline. Only list what is true for this business.",
+    "trust": [
+      "Free inspections",
+      "Local to Northeast Ohio",
+      "No obligation"
+    ],
+    "logoUrl": ""
+  },
+  "branding": {
+    "_note": "6-digit hex colors. primary = buttons and picked options. primaryDark = header. accent = the main call button. accentInk = text on the accent color. background = lower page sections. card = the form. selected = background of a picked option.",
+    "primary": "#33434d",
+    "primaryDark": "#222e36",
+    "accent": "#e07b45",
+    "accentInk": "#1b120b",
+    "background": "#e2e6e8",
+    "card": "#fbfcfc",
+    "text": "#22262a",
+    "muted": "#555e64",
+    "line": "#c5cccf",
+    "radius": "3px",
+    "selected": "#fcebe1"
+  },
+  "serviceArea": {
+    "_note": "PLACEHOLDER service area. Leads outside the list are still accepted but flagged.",
+    "zips": [
+      "44212",
+      "44215",
+      "44233",
+      "44235",
+      "44251",
+      "44253",
+      "44254",
+      "44256",
+      "44258",
+      "44273",
+      "44274",
+      "44275",
+      "44280",
+      "44281",
+      "44282",
+      "44203",
+      "44216",
+      "44230",
+      "44270",
+      "44321",
+      "44333",
+      "44136"
+    ],
+    "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
+  },
+  "seo": {
+    "_note": "Used by tools/build-trades.mjs to write index.html and cost.html. indexable: set to true only once the prices and business details are real.",
+    "indexable": false,
+    "siteUrl": "https://ohio-concrete-estimator.netlify.app/roof/",
+    "areaName": "Medina County, Ohio",
+    "areasServed": [
+      "Medina County, OH"
+    ],
+    "pricesAsOf": "December 2026",
+    "examples": [
+      {
+        "label": "Two-story house",
+        "size": "44 x 28 ft house, two stories, medium pitch",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "44",
+          "width": "28",
+          "pitch": "6",
+          "stories": "2",
+          "material": "architectural",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      },
+      {
+        "label": "Ranch house",
+        "size": "60 x 28 ft ranch, low pitch",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "60",
+          "width": "28",
+          "pitch": "4",
+          "stories": "1",
+          "material": "architectural",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      },
+      {
+        "label": "Steep roof",
+        "size": "44 x 28 ft house, two stories, steep pitch",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "44",
+          "width": "28",
+          "pitch": "9",
+          "stories": "2",
+          "material": "architectural",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      },
+      {
+        "label": "Two-car garage",
+        "size": "24 x 22 ft detached garage, low pitch",
+        "answers": {
+          "ptype": "garage",
+          "measure": "walls",
+          "length": "24",
+          "width": "22",
+          "pitch": "4",
+          "stories": "1",
+          "material": "architectural",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      }
+    ],
+    "compareCaption": "44 x 28 ft house, two stories, medium pitch, one layer torn off.",
+    "compare": [
+      {
+        "label": "Architectural shingles",
+        "note": "What most homes get today",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "44",
+          "width": "28",
+          "pitch": "6",
+          "stories": "2",
+          "material": "architectural",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      },
+      {
+        "label": "Designer shingles",
+        "note": "Made to look like slate or shake",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "44",
+          "width": "28",
+          "pitch": "6",
+          "stories": "2",
+          "material": "designer",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      },
+      {
+        "label": "Standing seam metal",
+        "note": "Lasts the longest",
+        "answers": {
+          "ptype": "house",
+          "measure": "walls",
+          "length": "44",
+          "width": "28",
+          "pitch": "6",
+          "stories": "2",
+          "material": "metal",
+          "layers": "1",
+          "decking": "unsure",
+          "shape": "simple"
+        }
+      }
+    ]
+  },
+  "lead": {
+    "_note": "endpoint: form service URL (Formspree, Basin). hubEndpoint: the lead hub, e.g. https://YOUR-HUB/api/estimator-lead. Leave both empty for DEMO MODE. smsConsentText shows next to an unticked box when hubEndpoint is set; without that tick, no texts are sent to them.",
+    "endpoint": "",
+    "hubEndpoint": "",
+    "smsConsentText": "Yes, text me about my estimate, including automated follow-ups. Message and data rates may apply. Reply STOP to opt out. Not required to get an estimate.",
+    "subjectPrefix": "New roof estimate request",
+    "allowPhotos": true,
+    "maxPhotos": 4,
+    "bookingUrl": "",
+    "consentText": "By submitting, you agree that we may contact you about your project. No spam, ever."
+  },
+  "pricing": {
+    "_note": "PLACEHOLDER percentages. Markups compound: cost x (1 + overhead) x (1 + profit) x (1 + contingency).",
+    "overheadPct": 10,
+    "profitPct": 12,
+    "contingencyPct": 5,
+    "minimumJob": 1800,
+    "range": {
+      "lowPct": 10,
+      "highPct": 15,
+      "roundTo": 50
+    }
+  },
+  "projectTypes": {
+    "house": {
+      "label": "Roof replacement",
+      "description": "The roof on your house"
+    },
+    "garage": {
+      "label": "Garage roof replacement",
+      "description": "A detached garage or outbuilding"
+    }
+  },
+  "prices": {
+    "_note": "PLACEHOLDER costs. A square is 100 sq ft of roof. perSquare = shingles or panels, underlayment, flashing and labor.",
+    "materials": {
+      "architectural": {
+        "label": "Architectural shingles",
+        "short": "Shingles",
+        "description": "What most homes get today",
+        "perSquare": 330
+      },
+      "designer": {
+        "label": "Designer shingles",
+        "short": "Designer shingles",
+        "description": "Thicker, made to look like slate or shake",
+        "perSquare": 455
+      },
+      "metal": {
+        "label": "Standing seam metal",
+        "short": "Metal panels",
+        "description": "Costs more, lasts the longest",
+        "perSquare": 940
+      }
+    },
+    "tearOffPerSquare": 80,
+    "extraLayerPerSquare": 45,
+    "wastePct": {
+      "_note": "Extra material for cuts, by roof shape",
+      "simple": 10,
+      "hip": 15,
+      "complex": 18
+    },
+    "iceBarrierPerFoot": 3.5,
+    "deckingSheet": 70,
+    "deckingSheets": {
+      "_note": "4x8 sheets allowed for",
+      "none": 0,
+      "few": 4,
+      "lots": 14,
+      "unsure": 2
+    },
+    "pitchPct": {
+      "4": 0,
+      "6": 0,
+      "9": 12,
+      "12": 25
+    },
+    "storyPct": {
+      "1": 0,
+      "2": 5,
+      "3": 12
+    },
+    "chimneyFlashing": 350,
+    "skylight": 950,
+    "guttersPerFoot": 9,
+    "gutterGuardsPerFoot": 7,
+    "ridgeVentPerFoot": 8
+  }
+}

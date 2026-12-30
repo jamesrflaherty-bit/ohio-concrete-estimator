@@ -1,0 +1,239 @@
+{
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
+  "business": {
+    "name": "Medina Valley Septic (Demo)",
+    "tagline": "Septic pumping, inspection and lid risers",
+    "phone": "(330) 555-0124",
+    "email": "service@example.com",
+    "website": "https://example.com",
+    "address": "Medina, OH",
+    "serviceLine": "Serving Medina County and Northeast Ohio",
+    "licenseLine": "Demo business for illustration only.",
+    "_trustNote": "Up to three short facts shown under the headline. Only list what is true for this business.",
+    "trust": [
+      "Price before we come out",
+      "Local to Northeast Ohio",
+      "No obligation"
+    ],
+    "logoUrl": ""
+  },
+  "branding": {
+    "_note": "6-digit hex colors. primary = buttons and picked options. primaryDark = header. accent = the main call button. accentInk = text on the accent color. background = lower page sections. card = the form. selected = background of a picked option.",
+    "primary": "#2f5d3a",
+    "primaryDark": "#22452a",
+    "accent": "#d99a2b",
+    "accentInk": "#1c1405",
+    "background": "#e4e7e2",
+    "card": "#fbfcfa",
+    "text": "#22262a",
+    "muted": "#565d58",
+    "line": "#c7ccc4",
+    "radius": "3px",
+    "selected": "#fbf0d8"
+  },
+  "serviceArea": {
+    "_note": "PLACEHOLDER service area. Leads outside the list are still accepted but flagged.",
+    "zips": [
+      "44212",
+      "44215",
+      "44233",
+      "44235",
+      "44251",
+      "44253",
+      "44254",
+      "44256",
+      "44258",
+      "44273",
+      "44274",
+      "44275",
+      "44280",
+      "44281",
+      "44282",
+      "44203",
+      "44216",
+      "44230",
+      "44270",
+      "44321",
+      "44333",
+      "44136"
+    ],
+    "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
+  },
+  "seo": {
+    "_note": "Used by tools/build-trades.mjs to write index.html and cost.html. indexable: set to true only once the prices and business details are real.",
+    "indexable": false,
+    "siteUrl": "https://ohio-concrete-estimator.netlify.app/septic/",
+    "areaName": "Medina County, Ohio",
+    "areasServed": [
+      "Medina County, OH"
+    ],
+    "pricesAsOf": "December 2026",
+    "examples": [
+      {
+        "label": "Pumping",
+        "size": "1,000 gallon tank",
+        "answers": {
+          "ptype": "pump",
+          "tank": "1000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "Pumping, large tank",
+        "size": "2,000 gallon tank",
+        "answers": {
+          "ptype": "pump",
+          "tank": "2000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "Pumping and inspection",
+        "size": "1,000 gallon tank",
+        "answers": {
+          "ptype": "pump_inspect",
+          "tank": "1000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "Inspection only",
+        "size": "1,000 gallon tank",
+        "answers": {
+          "ptype": "inspect",
+          "tank": "1000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "Pumping, buried lids",
+        "size": "1,000 gallon tank, lids 1 to 2 ft down",
+        "answers": {
+          "ptype": "pump",
+          "tank": "1000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "buried",
+          "distance": "near",
+          "system": "gravity",
+          "depth": "mid"
+        }
+      }
+    ],
+    "compareCaption": "Pumping only, lids at ground level, truck within 100 ft.",
+    "compare": [
+      {
+        "label": "1,000 gallons",
+        "answers": {
+          "ptype": "pump",
+          "tank": "1000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "1,500 gallons",
+        "answers": {
+          "ptype": "pump",
+          "tank": "1500",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      },
+      {
+        "label": "2,000 gallons",
+        "answers": {
+          "ptype": "pump",
+          "tank": "2000",
+          "last": "mid",
+          "signs": "none",
+          "lids": "surface",
+          "distance": "near",
+          "system": "gravity"
+        }
+      }
+    ]
+  },
+  "lead": {
+    "_note": "endpoint: form service URL (Formspree, Basin). hubEndpoint: the lead hub, e.g. https://YOUR-HUB/api/estimator-lead. Leave both empty for DEMO MODE. smsConsentText shows next to an unticked box when hubEndpoint is set; without that tick, no texts are sent to them.",
+    "endpoint": "",
+    "hubEndpoint": "",
+    "smsConsentText": "Yes, text me about my estimate, including automated follow-ups. Message and data rates may apply. Reply STOP to opt out. Not required to get an estimate.",
+    "subjectPrefix": "New septic service request",
+    "allowPhotos": true,
+    "maxPhotos": 4,
+    "bookingUrl": "",
+    "consentText": "By submitting, you agree that we may contact you about your project. No spam, ever."
+  },
+  "pricing": {
+    "_note": "PLACEHOLDER percentages. Markups compound: cost x (1 + overhead) x (1 + profit) x (1 + contingency).",
+    "overheadPct": 10,
+    "profitPct": 12,
+    "contingencyPct": 5,
+    "minimumJob": 250,
+    "range": {
+      "lowPct": 10,
+      "highPct": 15,
+      "roundTo": 5
+    }
+  },
+  "projectTypes": {
+    "pump": {
+      "label": "Septic tank pumping",
+      "description": "Empty the tank and haul it away"
+    },
+    "pump_inspect": {
+      "label": "Pumping and inspection",
+      "description": "Pump it, then check the tank, baffles and field"
+    },
+    "inspect": {
+      "label": "Septic inspection",
+      "description": "Check the system without pumping, with a written report"
+    }
+  },
+  "prices": {
+    "_note": "PLACEHOLDER costs. pump = by tank size in gallons, disposal included.",
+    "pump": {
+      "1000": 270,
+      "1500": 345,
+      "2000": 430
+    },
+    "inspection": 180,
+    "aerationService": 60,
+    "locate": 90,
+    "dig": {
+      "shallow": 45,
+      "mid": 85,
+      "deep": 150
+    },
+    "hose": {
+      "near": 0,
+      "mid": 40,
+      "far": 85
+    },
+    "riser": 330,
+    "filter": 35
+  }
+}

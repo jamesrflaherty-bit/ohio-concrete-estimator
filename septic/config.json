@@ -1,7 +1,7 @@
 {
   "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
   "business": {
-    "name": "Medina Valley Septic (Demo)",
+    "name": "Flaherty Septic (Demo)",
     "tagline": "Septic pumping, inspection and lid risers",
     "phone": "(330) 555-0124",
     "email": "service@example.com",

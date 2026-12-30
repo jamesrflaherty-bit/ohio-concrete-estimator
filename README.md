@@ -4,7 +4,7 @@ A homeowner-facing ballpark estimator for concrete contractors. It asks about th
 
 It's one HTML file (`index.html`) plus one settings file (`config.json`). Each contractor gets their own copy of `config.json`. Nobody edits the code.
 
-The page draws the customer's own job as they answer: the lot, the slab to scale, a cutaway of the layers. The same idea runs through three more estimators in this repo: [fence, roof and septic](#fence-roof-and-septic-estimators).
+The page draws the customer's own job as they answer: the lot, the slab to scale, a cutaway of the layers. The same idea runs through four more estimators in this repo: [fence, roof, septic and remodel](#fence-roof-septic-and-remodel-estimators).
 
 ```
 index.html           the estimator (HTML, CSS and JS in one file)
@@ -12,11 +12,12 @@ config.json          business info, colors, service ZIPs, and every price
 cost.html            price guide for search engines and AI assistants (generated, don't edit)
 kit/                 shared look and drawing code. build-seo.mjs copies it into index.html
 kit/stage.js, scenes.js, parts.js, three.js   the 3D scale models (loaded after the page; optional)
+kit/rooms.js         the furnished rooms, loaded only by the remodel estimator
 kit/photos/          option photos and the large pictures, rendered from the same models by tools/photos.html
 kit/photos/small/    phone-size copies of the same pictures
 tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
-fence/ roof/ septic/ the other estimators, each with its own config.json
-tools.html           one page showing all four, for sales calls (generated)
+fence/ roof/ septic/ remodel/   the other estimators, each with its own config.json
+tools.html           one page showing all five, for sales calls (generated)
 tools/build-trades.mjs  writes the pages in those folders and tools.html
 embed-example.html   shows the estimator dropped into an existing website
 tests/               node --test tests/*.mjs
@@ -159,7 +160,7 @@ If a host can't serve two files, paste the contents of `config.json` into the `<
 
 ---
 
-## Fence, roof and septic estimators
+## Fence, roof, septic and remodel estimators
 
 Each folder is a full estimator with its own `config.json` (prices, colors, ZIPs, lead settings) and `trade.js` (questions, price rules, drawings). They share `kit/`, so **upload the trade's folder and `kit/` side by side**.
 
@@ -168,6 +169,7 @@ Each folder is a full estimator with its own `config.json` (prices, colors, ZIPs
 | `fence/` | Their yard from above with each side measured, then the fence to scale | `prices.styles.*.perFoot` by height, gates, slope, removal |
 | `roof/` | Their house at its real size, pitch and stories, then the roof layers | `prices.materials.*.perSquare`, tear-off, ice barrier, decking |
 | `septic/` | Their system cut open: tank, sludge, buried lids, field | `prices.pump` by tank size, digging, hose, inspection, riser |
+| `remodel/` | A house to pick a room from, then their kitchen, bathroom or basement, furnished. Tapping cabinets, counters or the floor changes them | `prices.kitchen`, `bath`, `basement`, `cabinets.*.perFoot`, `counters.*.perSqFt`, `floors.*.perSqFt` |
 
 `lead`, `serviceArea`, `branding` and `pricing` work the same as the concrete estimator. Leave `lead.endpoint` and `lead.hubEndpoint` empty for demo mode. After changing a config, `trade.js` or anything in `kit/`, run both:
 

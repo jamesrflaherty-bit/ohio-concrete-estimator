@@ -1,4 +1,4 @@
-/* Shared pricing rules for the fence, roof and septic estimators. No DOM, so the tests and the
+/* Shared pricing rules for the fence, roof, septic and remodel estimators. No DOM, so the tests and the
    page builder run exactly the same code the homeowner sees. Each trade.js supplies the questions
    and the cost of the work; this file adds markup, minimum job, range, service area and lead text. */
 var KE = (function () {

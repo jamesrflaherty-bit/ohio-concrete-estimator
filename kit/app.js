@@ -1,4 +1,4 @@
-/* The form for the fence, roof and septic estimators. The questions, prices and drawings come from
+/* The form for the fence, roof, septic and remodel estimators. The questions, prices and drawings come from
    that folder's trade.js (TRADE) and config.json; everything here is the same for every trade.
    Kept in step with the concrete estimator in ../index.html, which has its own copy. */
 (function () {
@@ -125,12 +125,19 @@
   }
   function models() {
     if (!T.model) return;
-    DW.model("pane", $app.querySelector(".pane"), T.model(cfg, state.a, state.step));
-    if (state.a.ptype) DW.model("inline", document.getElementById("inline-draw"), T.model(cfg, state.a, state.step));
+    DW.model("pane", $app.querySelector(".pane"), T.model(cfg, state.a, state.step), pick);
+    if (state.a.ptype) DW.model("inline", document.getElementById("inline-draw"), T.model(cfg, state.a, state.step), pick);
+  }
+  /** A tap on part of the picture: the trade says which answer it changes. */
+  function pick(k) {
+    var c = T.pick && T.pick(cfg, state.a, k, state.step);
+    if (!c) return;
+    state.a[c[0]] = c[1]; KE.settle(T, cfg, state.a); delete state.errors[c[0]];
+    render({ keepFocus: true });
   }
   function pane() {
     var d = T.draw(cfg, state.a, state.step);
-    return '<div class="art">' + d.svg + '</div><p class="cap"><b>' + esc(d.title) + "</b><span>" + esc(d.text) + "</span></p>";
+    return '<div class="art">' + d.svg + '</div><p class="cap"><b>' + esc(d.title) + "</b><span>" + esc(d.text) + "</span>" + (d.facts && d.facts.length ? '<span class="facts">' + d.facts.map(function (x) { return "<i><strong>" + esc(x[0]) + "</strong> " + esc(x[1]) + "</i>"; }).join(" ") + "</span>" : "") + "</p>";
   }
   function inlineDraw() { return state.a.ptype ? T.draw(cfg, state.a, state.step).svg : ""; }
   // Keep the drawing in step with the size boxes without rebuilding the form (which would close the phone keyboard).

@@ -85,7 +85,7 @@ var DW = (function () {
   // ---------- scale models ----------
   // The 3D files load after the page is usable. If they can't load or run, the flat drawing simply stays.
   var src = typeof document !== "undefined" && document.currentScript && document.currentScript.src, base = src ? src.replace(/[^\/]*$/, "") : "kit/";
-  var able = null, loading = null, spots = {}, asked = {};
+  var able = null, loading = {}, spots = {}, asked = {};
   function can() {
     if (able !== null) return able;
     try {
@@ -96,21 +96,21 @@ var DW = (function () {
     return able;
   }
   function flat() { able = false; [].forEach.call(document.querySelectorAll(".model"), function (h) { h.classList.remove("model"); }); }
-  function load() {
-    if (!loading) {
+  function load(from) {
+    if (!loading[from]) {
       var url = document.baseURI ? new URL(base, document.baseURI).href : base, slow = setTimeout(flat, 9000);
-      loading = Promise.all([import(url + "stage.js"), import(url + "scenes.js")]).then(function (m) { clearTimeout(slow); return { show: m[0].show, make: m[1] }; });
-      loading.catch(function () { clearTimeout(slow); flat(); });
+      loading[from] = Promise.all([import(url + "stage.js"), import(url + from + ".js")]).then(function (m) { clearTimeout(slow); return { show: m[0].show, make: m[1] }; });
+      loading[from].catch(function () { clearTimeout(slow); flat(); });
     }
-    return loading;
+    return loading[from];
   }
-  /** Put model m = { fn, d } in host, over the drawing already there. slot names the place, so its picture survives a redraw. */
+  /** Put model m = { fn, d } in host (from: the file it's in, if not scenes.js), over the drawing already there. slot names the place, so its picture survives a redraw. */
   function model(slot, host, m, pick) {
     if (!host || !m || !can()) return;
     var s = spots[slot] || (spots[slot] = document.createElement("div")), key = JSON.stringify(m);
     s.className = s.className || "stage"; host.classList.add("model"); host.insertBefore(s, host.firstChild);
     asked[slot] = { key: key, m: m, pick: pick };
-    load().then(function (S) {
+    load(m.from || "scenes").then(function (S) {
       if (!able || asked[slot].key !== key || (s.__key === key && s.__view)) return;
       s.__key = key; m.d.fmt = function (v) { return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(v); };
       m.d.accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f2b705";

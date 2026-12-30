@@ -1,4 +1,4 @@
-// Fence, roof and septic estimators: prices worked out by hand, form rules, and page output.
+// Fence, roof, septic and remodel estimators: prices worked out by hand, form rules, and page output.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -88,10 +88,47 @@ test("septic: tank size, digging, hose and risers", () => {
   assert.match(est({ ptype: "pump", signs: "backup" }).notes[0], /call us now/);
 });
 
+test("remodel: a kitchen worked out by hand", () => {
+  const { T, a, est } = setup("remodel");
+  const M = 1.12 * 1.15 * 1.08, x = { ptype: "kitchen", length: "14", width: "12", older: "no" };
+  // L shape: 14 ft on the back wall and 7 ft on the side, less 5.5 ft for the fridge and range
+  assert.equal(T.cabinetFeet(a(x)), 21);
+  near(est(x).total, (168 * (8 + 32 + 8) + 21 * 450 + 15.5 * 2.1 * 82 + 5200 + 1400) * M);
+  near(est({ ...x, length: "12", width: "14" }).total, est(x).total, "typed the other way round");
+  near(line(est({ ...x, moving: "moves" }), "moving"), 2800 * M);
+  near(line(est({ ...x, backsplash: true }), "backsplash"), 15.5 * 1.5 * 27 * M);
+  assert.equal(T.cabinetFeet(a({ ...x, shape: "one" })), 14);
+  assert.equal(T.cabinetFeet(a({ ...x, shape: "u" })), 28);
+});
+
+test("remodel: bathrooms and basements worked out by hand", () => {
+  const { a, est } = setup("remodel"), M = 1.12 * 1.15 * 1.08;
+  near(est({ ptype: "bath", length: "8", width: "5" }).total, (40 * (26 + 52 + 17) + 4100 + 1250 + 560 + 1900) * M);
+  const b = { ptype: "basement", length: "30", width: "24" };
+  near(est(b).total, 720 * (33 + 5.5 + 8) * M);
+  near(est({ ...b, bedroom: true, addBath: true }).total - est(b).total, (11500 + 2600 + 4400) * M);
+  assert.ok(est({ ...b, bedroom: true }).notes.some((n) => /escape window/.test(n)));
+  // Answers left over from another room never reach the price or the lead
+  near(est({ ...b, island: true, heated: true, moving: "moves", vanity: "double" }).total, est(b).total);
+  assert.equal(line(est({ ptype: "bath", length: "6", width: "5", wet: "none", niche: true }), "niche"), 0);
+  assert.equal(a({ ptype: "bath", measure: "area", sqft: "60" }).sqft, "60");
+});
+
+test("remodel: tapping the picture picks a room, then steps through real choices", () => {
+  const { KE, T, cfg, a } = setup("remodel");
+  assert.equal(JSON.stringify(T.pick(cfg, a({}), "bath")), '["ptype","bath"]');
+  for (const [ptype, keys] of [["kitchen", ["cabinets", "counters", "floor"]], ["bath", ["wet", "vanity", "floor"]], ["basement", ["floor"]]]) for (const k of keys) {
+    const x = a({ ptype }), seen = new Set();
+    for (let i = 0; i < 4; i++) { const [id, v] = T.pick(cfg, x, k); x[id] = v; seen.add(v); assert.equal(JSON.stringify(KE.settle(T, cfg, { ...x })[id]), JSON.stringify(v)); }
+    assert.ok(seen.size >= 2, ptype + " " + k);
+  }
+  assert.equal(T.pick(cfg, a({ ptype: "basement" }), "cabinets"), null);
+});
+
 for (const id of TRADES) {
   test(`${id}: starting answers pass every step once the sizes are in, and every drawing renders`, () => {
     const { KE, T, cfg, a } = setup(id);
-    const fill = { left: "50", total: "100", length: "40", width: "26", roofSqft: "1500" };
+    const fill = { left: "50", total: "100", length: "40", width: "26", roofSqft: "1500", sqft: "300" };
     assert.deepEqual(Object.keys(KE.check(T, cfg, a({}), 0)).includes("ptype"), true);
     for (const ptype of T.projectTypes) {
       const base = a({ ptype, ...fill });
@@ -121,6 +158,7 @@ for (const id of TRADES) {
       assert.ok(KE.check(T, cfg, a({ ptype: "privacy", left: "abc" }), 0).left);
     }
     if (id === "roof") assert.ok(KE.check(T, cfg, a({ ptype: "house", length: "2", width: "28" }), 0).length);
+    if (id === "remodel") assert.ok(KE.check(T, cfg, a({ ptype: "bath", length: "2", width: "8" }), 0).length);
     const bad = structuredClone(cfg);
     KE.get(bad, "pricing").overheadPct = "10%";
     const [first, ...rest] = T.needs[0].split(".");
@@ -138,7 +176,7 @@ for (const id of TRADES) {
     const t = KE.leadText(T, cfg, x, e, { name: "Rosa", phone: "3305550142", email: "r@example.com", address: "12 Elm" }, { ref: "X-1", when: "today" });
     assert.match(t, /OUTSIDE THE LISTED SERVICE AREA/);
     assert.ok(t.includes(`${KE.money(e.low)} - ${KE.money(e.high)}`));
-    assert.doesNotMatch(t, /undefined|NaN|\?:|Measure the walls/);
+    assert.doesNotMatch(t, /undefined|NaN|\?:|Measure the walls|Measure the room/);
   });
 
   test(`${id}: committed pages match the config`, () => {
@@ -168,9 +206,9 @@ test("every trade config says its prices are placeholders", () => {
   for (const id of TRADES) assert.match(JSON.stringify(load(id).cfg._README), /PLACEHOLDER PRICES/);
 });
 
-test("the overview page is up to date and links to all four tools", () => {
+test("the overview page is up to date and links to all five tools", () => {
   const html = buildOverview();
   assert.equal(read("tools.html"), html, "Run: node tools/build-trades.mjs");
-  for (const h of ["./", "fence/", "roof/", "septic/"]) assert.ok(html.includes(`href="${h}"`), h);
+  for (const h of ["./", "fence/", "roof/", "septic/", "remodel/"]) assert.ok(html.includes(`href="${h}"`), h);
   assert.doesNotMatch(html, /NaN|undefined/);
 });

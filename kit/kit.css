@@ -80,6 +80,7 @@ html.embedded .wrap { min-height: 0; }
 .pane .cap, .inline-draw .cap { position: relative; margin: 0; padding: 12px 20px 14px; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.4; }
 .cap b { display: block; font-weight: 540; font-size: 21px; line-height: 1.2; letter-spacing: -.02em; }
 .cap span { display: block; margin-top: 3px; color: color-mix(in srgb, var(--text) 82%, var(--studio)); }
+.cap .facts { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 8px; } .facts i { font-style: normal; } .facts strong { font-weight: 620; font-size: 1.25em; letter-spacing: -.02em; color: var(--text); margin-right: 3px; }
 .pane .wide-only, .pane svg.dw.wide-only { display: none; }
 .art { overflow: hidden; }
 .inline-draw { position: relative; margin: 16px -20px 4px; overflow: hidden; }
@@ -123,6 +124,7 @@ html.embedded .wrap { min-height: 0; }
   .split[data-step="1"] .pane svg.dw { max-height: none; }
   .split[data-step="1"] .pane .cap b { display: none; }
   .split[data-step="1"] .pane .cap span { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .split[data-step="1"] .pane .cap .facts { display: none; }
   .split[data-step="1"] .pane.model .cap { padding-block: 0 9px; }
 }
 @media (min-width: 960px) {
@@ -144,7 +146,7 @@ html.embedded .wrap { min-height: 0; }
   .pane svg.dw, .pane svg.dw.wide-only { display: block; height: 100%; max-height: none; }
   .pane .cap, .pane.model .cap, .pane.model .cap.wide-only { display: block; padding: 24px 48px 60px; font-size: 16px; }
   .cap b { font-size: 32px; font-weight: 500; letter-spacing: -.034em; line-height: 1.1; }
-  .cap span { margin-top: 6px; max-width: 36em; }
+  .cap span { margin-top: 6px; max-width: 36em; } .cap .facts { gap: 2px 30px; margin-top: 14px; }
   .pane .narrow-only, .inline-draw, .inline-draw.model { display: none; }
 }
 @media (min-width: 1500px) { .hero, .card { max-width: 740px; } }
@@ -177,6 +179,9 @@ legend .hint, .label .hint { display: block; margin-top: 3px; line-height: 1.35;
 .opt .box.has-ico { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .opt .ico { position: relative; display: block; aspect-ratio: 8 / 5; overflow: hidden; border-radius: var(--radius-sm); background: var(--studio); }
 .grid > .opt:last-child:nth-child(odd) .ico { aspect-ratio: 16.4 / 5; }
+/* Three photos: side by side with room, otherwise two and a wide one */
+.grid-3 > .opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 620px) { .grid-3:has(> .opt .has-ico) { grid-template-columns: repeat(3, 1fr); } .grid-3 > .opt:last-child:nth-child(odd) { grid-column: auto; } .grid-3 > .opt:last-child:nth-child(odd) .ico { aspect-ratio: 8 / 5; } }
 .opt .ico svg, .opt .ico img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .opt .has-ico .ico::after { content: ""; position: absolute; inset: 0; border-radius: inherit; transition: box-shadow .15s; }
 .opt .has-ico .txt { display: block; padding: 11px 0 0; }

@@ -1,5 +1,5 @@
-// Writes index.html (search text, summary, page shell) and cost.html (price guide) for the fence, roof
-// and septic estimators, from each folder's config.json and trade.js.
+// Writes index.html (search text, summary, page shell) and cost.html (price guide) for the fence, roof,
+// septic and remodel estimators, from each folder's config.json and trade.js.
 //   node tools/build-trades.mjs           write the files
 //   node tools/build-trades.mjs --check   fail if they are out of date (used by the tests)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { FONT, HEX, costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
-export const TRADES = ["fence", "roof", "septic"];
+export const TRADES = ["fence", "roof", "septic", "remodel"];
 const at = (name) => fileURLToPath(new URL("../" + name, import.meta.url));
 const read = (name) => readFileSync(at(name), "utf8");
 
-const ALT = { fence: "A scale model of a yard with a wood privacy fence on four sides", roof: "A scale model of a two-story house with a new shingle roof", septic: "A scale model of a yard cut open to show the septic tank and leach field" };
+const ALT = { fence: "A scale model of a yard with a wood privacy fence on four sides", roof: "A scale model of a two-story house with a new shingle roof", septic: "A scale model of a yard cut open to show the septic tank and leach field", remodel: "A two-story house cut open to show a furnished kitchen, bathroom and basement" };
 // Only styles we have an honest picture of: a vinyl fence must not show a wood one.
 const photo = (a) => { const st = { chain_link: "chain", split_rail: "rail" }[a.ptype] || a.ptype, own = { privacy: "wood", picket: "wood", rail: "wood", chain: "chain", aluminum: "aluminum" }[st]; return own === a.material ? `../kit/photos/small/fence-${st}.webp` : ""; };
 
@@ -97,10 +97,10 @@ ${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business
 <p>Typical prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator.</p>
 <a class="btn" href="./">Price your job</a></div><img src="../kit/photos/model-${id}.webp" srcset="../kit/photos/small/model-${id}.webp 800w, ../kit/photos/model-${id}.webp 1600w" sizes="(min-width: 960px) 60vw, 100vw" fetchpriority="high" alt="${esc(ALT[id])}" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by job</h2>
-${table("Each range covers the job as described.", "Job", seo.examples.map((x) => ({ name: x.label, note: x.size, est: price(x.answers), photo: id === "fence" ? photo(x.answers) : "" })))}
+${table("Each range covers the job as described.", "Job", seo.examples.map((x) => ({ name: x.label, note: x.size, est: price(x.answers), photo: id === "fence" ? photo(x.answers) : id === "remodel" ? `../kit/photos/small/room-type-${x.answers.ptype}.webp` : "" })))}
 <p>Our minimum job is ${esc(KE.money(cfg.pricing.minimumJob))}.</p></section>
 <section class="in"><h2>${esc(T.seo.byStyle.title)}</h2>
-${table(seo.compareCaption, T.seo.byStyle.col, seo.compare.map((x) => ({ name: x.label, note: x.note, est: price(x.answers), photo: id === "roof" ? `../kit/photos/small/roof-${x.answers.material}.webp` : "" })))}</section>
+${table(seo.compareCaption, T.seo.byStyle.col, seo.compare.map((x) => ({ name: x.label, note: x.note, est: price(x.answers), photo: id === "roof" ? `../kit/photos/small/roof-${x.answers.material}.webp` : id === "remodel" ? `../kit/photos/small/room-cab-${x.answers.cabinets}.webp` : "" })))}</section>
 <section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map(([q, a]) => `<div><h3>${esc(q)}</h3>\n<p>${esc(a)}</p></div>`).join("\n")}
@@ -114,7 +114,7 @@ ${faq.map(([q, a]) => `<div><h3>${esc(q)}</h3>\n<p>${esc(a)}</p></div>`).join("\
   return { index, cost };
 }
 
-/** One page with all four tools, to open on a sales call. Pictures: tools/photos.html. */
+/** One page with all five tools, to open on a sales call. Pictures: tools/photos.html. */
 export function buildOverview() {
   const alt = { concrete: "A stamped slab cut open to show the rebar, gravel and soil", ...ALT };
   const rows = [
@@ -122,6 +122,7 @@ export function buildOverview() {
     ["fence", "fence/", "Measure the yard side by side. See the fence at full height with its gates and posts."],
     ["roof", "roof/", "Enter the size of the house. See its real pitch, then every layer that goes on."],
     ["septic", "septic/", "See the tank, the sludge and the buried lids before the truck shows up."],
+    ["remodel", "remodel/", "Tap a room in the house. Pick the cabinets, tile and floor, and watch the room change."],
   ].map(([id, href, text]) => ({ id, href, text, name: id[0].toUpperCase() + id.slice(1) }));
   return `<!doctype html>
 <html lang="en">
@@ -129,7 +130,7 @@ export function buildOverview() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instant estimators for contractors</title>
-<meta name="description" content="Four estimators that draw the customer's own job and show a price range: concrete, fence, roof and septic.">
+<meta name="description" content="Five estimators that draw the customer's own job and show a price range: concrete, fence, roof, septic and remodel.">
 <meta name="robots" content="noindex">
 ${FONT}
 <!-- Written by tools/build-trades.mjs. -->
@@ -146,12 +147,12 @@ ${FONT}
   .tool h2 { font-size: clamp(32px, 3.4vw, 46px); font-weight: 520; letter-spacing: -.04em; } .tool p { max-width: 30em; color: color-mix(in srgb, var(--text) 85%, var(--studio)); }
   .links { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 20px; }
   .links .btn { width: auto; } .links a:not(.btn) { color: var(--text); font-weight: 560; min-height: 44px; display: inline-flex; align-items: center; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-  @media (min-width: 860px) { .intro { padding: 120px 48px 88px; } .rows { grid-template-columns: 1fr 1fr; } .say { padding: 6px 48px 56px; } }
+  @media (min-width: 860px) { .intro { padding: 120px 48px 88px; } .rows { grid-template-columns: 1fr 1fr; } .say { padding: 6px 48px 56px; } .tool:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; align-items: center; } }
 </style>
 </head>
 <body>
 <main>
-<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Four working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
+<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Five working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
 <div class="rows">
 ${rows.map((r) => `<section class="tool"><img src="kit/photos/model-${r.id}.webp" srcset="kit/photos/small/model-${r.id}.webp 800w, kit/photos/model-${r.id}.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="${esc(alt[r.id])}" width="1600" height="1120"><div class="say"><h2>${r.name}</h2><p>${esc(r.text)}</p><div class="links"><a class="btn btn-primary" href="${r.href}">Try the ${r.name.toLowerCase()} estimator</a><a href="${r.href === "./" ? "" : r.href}cost.html" aria-label="${r.name} price guide">Price guide</a></div></div></section>`).join("\n")}
 </div>

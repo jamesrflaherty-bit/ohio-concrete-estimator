@@ -32,7 +32,8 @@ function init() {
   const e = new T.Scene(); e.add(new T.Mesh(new T.SphereGeometry(50, 24, 12), new T.ShaderMaterial({ side: T.BackSide, vertexShader: "varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec3 p;void main(){vec3 d=normalize(p);float s=smoothstep(.86,.95,dot(d,normalize(vec3(-.5,.62,.6))));gl_FragColor=vec4(mix(vec3(.34,.33,.31),vec3(.8,.84,.9),smoothstep(-.1,.7,d.y))+s*3.,1.);}" })));
   const pm = new T.PMREMGenerator(gl); env = pm.fromScene(e, .02).texture; scene.environment = env; scene.environmentIntensity = .22;
   const vs = "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}";
-  mixMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: null }, b: { value: null }, k: { value: 1 } }, vertexShader: vs, fragmentShader: "varying vec2 u;uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=mix(texture2D(a,u),texture2D(b,u),k);}" });
+  // A broken pixel in one render would otherwise stay in the average as a black dot, so it is skipped.
+  mixMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: null }, b: { value: null }, k: { value: 1 } }, vertexShader: vs, fragmentShader: "varying vec2 u;uniform sampler2D a,b;uniform float k;bool ok(vec4 c){float s=c.r+c.g+c.b;return s>=0.&&s<1e4;}void main(){vec4 n=texture2D(b,u),o=texture2D(a,u);if(!ok(n))n=k<1.?o:texture2D(b,u+vec2(.004,.004));if(!ok(n))n=vec4(.6,.6,.6,1.);gl_FragColor=k<1.?mix(o,n,k):n;}" });
   outMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: null }, e: { value: 1 } }, vertexShader: vs, fragmentShader: "varying vec2 u;uniform sampler2D a;uniform float e;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 s(vec3 c){return mix(c*12.92,1.055*pow(max(c,0.0),vec3(1./2.4))-.055,step(.0031308,c));}void main(){vec3 c=texture2D(a,u).rgb*e;c*=vec3(.982,.996,1.03);c=c*(1.+c*.12)/(1.+c*.3);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.04);gl_FragColor=vec4(s(c)+(h(gl_FragCoord.xy)-.5)/190.,1.);}" });
   quad = new T.Mesh(new T.PlaneGeometry(2, 2), mixMat); quad.frustumCulled = false; quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 }
@@ -132,7 +133,7 @@ function overlay(v) {
   }
   for (const l of v.spec.labels || []) {
     const p = at(v, l.p), q = [p[0] + (l.dx || 0) * v.w / 600, p[1] + (l.dy || 0) * v.w / 600];
-    q[1] = Math.max(fs + 14, Math.min(v.h - 14, q[1]));
+    q[1] = Math.max(fs + 14, Math.min(v.h - Math.max(14, v.spec.clear ? v.low * 1.25 + 12 : 0), q[1]));
     if (l.dx || l.dy) h += `<path d="M${r(p[0])} ${r(p[1])}L${r(q[0])} ${r(q[1])}"${l.light ? ' class="lt"' : ""}/><circle cx="${r(p[0])}" cy="${r(p[1])}" r="2.6"${l.light ? ' class="lt"' : ""}/>`;
     const an = l.anchor || (l.dx > 0 ? "start" : l.dx < 0 ? "end" : "middle"); h += text(q[0] + (an === "start" ? 6 : an === "end" ? -6 : 0), q[1] + (an !== "middle" || !l.dy ? 5 : l.dy < 0 ? -7 : fs + 1), l.text, { anchor: an, light: l.light, pick: l.pick });
   }

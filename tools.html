@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instant estimators for contractors</title>
-<meta name="description" content="Four estimators that draw the customer's own job and show a price range: concrete, fence, roof and septic.">
+<meta name="description" content="Five estimators that draw the customer's own job and show a price range: concrete, fence, roof, septic and remodel.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,17 +23,18 @@
   .tool h2 { font-size: clamp(32px, 3.4vw, 46px); font-weight: 520; letter-spacing: -.04em; } .tool p { max-width: 30em; color: color-mix(in srgb, var(--text) 85%, var(--studio)); }
   .links { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 20px; }
   .links .btn { width: auto; } .links a:not(.btn) { color: var(--text); font-weight: 560; min-height: 44px; display: inline-flex; align-items: center; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-  @media (min-width: 860px) { .intro { padding: 120px 48px 88px; } .rows { grid-template-columns: 1fr 1fr; } .say { padding: 6px 48px 56px; } }
+  @media (min-width: 860px) { .intro { padding: 120px 48px 88px; } .rows { grid-template-columns: 1fr 1fr; } .say { padding: 6px 48px 56px; } .tool:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr; align-items: center; } }
 </style>
 </head>
 <body>
 <main>
-<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Four working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
+<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Five working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
 <div class="rows">
 <section class="tool"><img src="kit/photos/model-concrete.webp" srcset="kit/photos/small/model-concrete.webp 800w, kit/photos/model-concrete.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="A stamped slab cut open to show the rebar, gravel and soil" width="1600" height="1120"><div class="say"><h2>Concrete</h2><p>Tap the part of the lot you want poured. See the slab to scale and what&#39;s inside it.</p><div class="links"><a class="btn btn-primary" href="./">Try the concrete estimator</a><a href="cost.html" aria-label="Concrete price guide">Price guide</a></div></div></section>
 <section class="tool"><img src="kit/photos/model-fence.webp" srcset="kit/photos/small/model-fence.webp 800w, kit/photos/model-fence.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="A scale model of a yard with a wood privacy fence on four sides" width="1600" height="1120"><div class="say"><h2>Fence</h2><p>Measure the yard side by side. See the fence at full height with its gates and posts.</p><div class="links"><a class="btn btn-primary" href="fence/">Try the fence estimator</a><a href="fence/cost.html" aria-label="Fence price guide">Price guide</a></div></div></section>
 <section class="tool"><img src="kit/photos/model-roof.webp" srcset="kit/photos/small/model-roof.webp 800w, kit/photos/model-roof.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="A scale model of a two-story house with a new shingle roof" width="1600" height="1120"><div class="say"><h2>Roof</h2><p>Enter the size of the house. See its real pitch, then every layer that goes on.</p><div class="links"><a class="btn btn-primary" href="roof/">Try the roof estimator</a><a href="roof/cost.html" aria-label="Roof price guide">Price guide</a></div></div></section>
 <section class="tool"><img src="kit/photos/model-septic.webp" srcset="kit/photos/small/model-septic.webp 800w, kit/photos/model-septic.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="A scale model of a yard cut open to show the septic tank and leach field" width="1600" height="1120"><div class="say"><h2>Septic</h2><p>See the tank, the sludge and the buried lids before the truck shows up.</p><div class="links"><a class="btn btn-primary" href="septic/">Try the septic estimator</a><a href="septic/cost.html" aria-label="Septic price guide">Price guide</a></div></div></section>
+<section class="tool"><img src="kit/photos/model-remodel.webp" srcset="kit/photos/small/model-remodel.webp 800w, kit/photos/model-remodel.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="A two-story house cut open to show a furnished kitchen, bathroom and basement" width="1600" height="1120"><div class="say"><h2>Remodel</h2><p>Tap a room in the house. Pick the cabinets, tile and floor, and watch the room change.</p><div class="links"><a class="btn btn-primary" href="remodel/">Try the remodel estimator</a><a href="remodel/cost.html" aria-label="Remodel price guide">Price guide</a></div></div></section>
 </div>
 </main>
 </body>

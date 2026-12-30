@@ -1,0 +1,382 @@
+{
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
+  "business": {
+    "name": "Flaherty Remodeling (Demo)",
+    "tagline": "Kitchens, bathrooms and finished basements",
+    "phone": "(330) 555-0186",
+    "email": "estimates@example.com",
+    "website": "https://example.com",
+    "address": "Wadsworth, OH",
+    "serviceLine": "Serving Medina County and Northeast Ohio",
+    "licenseLine": "Demo business for illustration only.",
+    "_trustNote": "Up to three short facts shown under the headline. Only list what is true for this business.",
+    "trust": [
+      "Free in-home visit",
+      "Local to Northeast Ohio",
+      "No obligation"
+    ],
+    "logoUrl": ""
+  },
+  "branding": {
+    "_note": "6-digit hex colors. primary = buttons and picked options. primaryDark = header. accent = the main call button. accentInk = text on the accent color. background = lower page sections. card = the form. selected = background of a picked option.",
+    "primary": "#5a3a46",
+    "primaryDark": "#3d2730",
+    "accent": "#e3b06a",
+    "accentInk": "#21160c",
+    "background": "#e9e4e3",
+    "card": "#fdfbfa",
+    "text": "#272225",
+    "muted": "#655b5f",
+    "line": "#d0c7c6",
+    "radius": "3px",
+    "selected": "#f8ecdc"
+  },
+  "serviceArea": {
+    "_note": "PLACEHOLDER service area. Leads outside the list are still accepted but flagged.",
+    "zips": [
+      "44212",
+      "44215",
+      "44233",
+      "44235",
+      "44251",
+      "44253",
+      "44254",
+      "44256",
+      "44258",
+      "44273",
+      "44274",
+      "44275",
+      "44280",
+      "44281",
+      "44282",
+      "44203",
+      "44216",
+      "44230",
+      "44270",
+      "44321",
+      "44333",
+      "44136"
+    ],
+    "outsideMessage": "That ZIP may be outside our usual service area. Send your request anyway and we'll let you know if we can help."
+  },
+  "seo": {
+    "_note": "Used by tools/build-trades.mjs to write index.html and cost.html. indexable: set to true only once the prices and business details are real.",
+    "indexable": false,
+    "siteUrl": "https://ohio-concrete-estimator.netlify.app/remodel/",
+    "areaName": "Medina County, Ohio",
+    "areasServed": [
+      "Medina County, OH"
+    ],
+    "pricesAsOf": "December 2026",
+    "examples": [
+      {
+        "label": "Kitchen",
+        "size": "14 x 12 ft kitchen, semi-custom cabinets, quartz counters",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "14",
+          "width": "12",
+          "shape": "l",
+          "cabinets": "semi",
+          "counters": "quartz",
+          "floorK": "lvp",
+          "appliances": "standard",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Kitchen refresh",
+        "size": "11 x 10 ft kitchen, cabinets painted, new laminate counters",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "11",
+          "width": "10",
+          "shape": "l",
+          "cabinets": "paint",
+          "counters": "laminate",
+          "floorK": "lvp",
+          "appliances": "keep",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Hall bathroom",
+        "size": "8 x 5 ft bathroom, new tub with tile, single vanity",
+        "answers": {
+          "ptype": "bath",
+          "length": "8",
+          "width": "5",
+          "wet": "tub",
+          "vanity": "single",
+          "floorB": "tile",
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Primary bathroom",
+        "size": "12 x 9 ft bathroom, walk-in tile shower, double vanity",
+        "answers": {
+          "ptype": "bath",
+          "length": "12",
+          "width": "9",
+          "wet": "walkin",
+          "vanity": "double",
+          "floorB": "tile",
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Finished basement",
+        "size": "30 x 24 ft basement, one open room",
+        "answers": {
+          "ptype": "basement",
+          "length": "30",
+          "width": "24",
+          "floorS": "lvp",
+          "ceiling": "drywall"
+        }
+      },
+      {
+        "label": "Basement with bedroom and bath",
+        "size": "30 x 24 ft basement, bedroom with escape window, bathroom",
+        "answers": {
+          "ptype": "basement",
+          "length": "30",
+          "width": "24",
+          "floorS": "lvp",
+          "ceiling": "drywall",
+          "bedroom": true,
+          "addBath": true
+        }
+      }
+    ],
+    "compareCaption": "The same 14 x 12 ft L-shaped kitchen, new standard appliances, plumbing left where it is.",
+    "compare": [
+      {
+        "label": "Painted cabinets, laminate",
+        "note": "Keep the boxes, change the look",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "14",
+          "width": "12",
+          "shape": "l",
+          "cabinets": "paint",
+          "counters": "laminate",
+          "floorK": "lvp",
+          "appliances": "standard",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Stock cabinets, laminate",
+        "note": "Set sizes and colors",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "14",
+          "width": "12",
+          "shape": "l",
+          "cabinets": "stock",
+          "counters": "laminate",
+          "floorK": "lvp",
+          "appliances": "standard",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Semi-custom cabinets, quartz",
+        "note": "What most full remodels use",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "14",
+          "width": "12",
+          "shape": "l",
+          "cabinets": "semi",
+          "counters": "quartz",
+          "floorK": "lvp",
+          "appliances": "standard",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      },
+      {
+        "label": "Custom cabinets, granite",
+        "note": "Built for the room",
+        "answers": {
+          "ptype": "kitchen",
+          "measure": "walls",
+          "length": "14",
+          "width": "12",
+          "shape": "l",
+          "cabinets": "custom",
+          "counters": "granite",
+          "floorK": "lvp",
+          "appliances": "standard",
+          "backsplash": true,
+          "moving": "stays"
+        }
+      }
+    ]
+  },
+  "lead": {
+    "_note": "endpoint: form service URL (Formspree, Basin). hubEndpoint: the lead hub, e.g. https://YOUR-HUB/api/estimator-lead. Leave both empty for DEMO MODE. smsConsentText shows next to an unticked box when hubEndpoint is set; without that tick, no texts are sent to them.",
+    "endpoint": "",
+    "hubEndpoint": "",
+    "smsConsentText": "Yes, text me about my estimate, including automated follow-ups. Message and data rates may apply. Reply STOP to opt out. Not required to get an estimate.",
+    "subjectPrefix": "New remodel estimate request",
+    "allowPhotos": true,
+    "maxPhotos": 4,
+    "bookingUrl": "",
+    "consentText": "By submitting, you agree that we may contact you about your project. No spam, ever."
+  },
+  "pricing": {
+    "_note": "PLACEHOLDER percentages. Markups compound: cost x (1 + overhead) x (1 + profit) x (1 + contingency).",
+    "overheadPct": 12,
+    "profitPct": 15,
+    "contingencyPct": 8,
+    "minimumJob": 4500,
+    "range": {
+      "lowPct": 12,
+      "highPct": 18,
+      "roundTo": 100
+    }
+  },
+  "projectTypes": {
+    "kitchen": {
+      "label": "Kitchen remodel",
+      "description": "Cabinets, counters, floor and lighting"
+    },
+    "bath": {
+      "label": "Bathroom remodel",
+      "description": "Shower or tub, vanity, toilet and tile"
+    },
+    "basement": {
+      "label": "Basement finishing",
+      "description": "Turn bare concrete into living space"
+    }
+  },
+  "prices": {
+    "_note": "PLACEHOLDER costs. Per square foot means floor area. Every figure includes materials and labor.",
+    "kitchen": {
+      "demoPerSqFt": 8,
+      "roomPerSqFt": 32,
+      "_room": "Drywall repair, paint, outlets, switches and lighting",
+      "plumbing": 1400,
+      "movePlumbing": 2800,
+      "island": 3200,
+      "wallRemoval": 4500,
+      "lighting": 1500
+    },
+    "cabinets": {
+      "_note": "perFoot = base and wall cabinets, installed, per foot of wall",
+      "paint": {
+        "label": "Paint what I have",
+        "description": "Same boxes, new color and hardware",
+        "perFoot": 135
+      },
+      "stock": {
+        "label": "Stock",
+        "description": "Set sizes and a few colors",
+        "perFoot": 290
+      },
+      "semi": {
+        "label": "Semi-custom",
+        "description": "More sizes, colors and storage",
+        "perFoot": 450
+      },
+      "custom": {
+        "label": "Custom",
+        "description": "Built for your room",
+        "perFoot": 860
+      }
+    },
+    "counters": {
+      "laminate": {
+        "label": "Laminate",
+        "description": "Lowest cost",
+        "perSqFt": 34
+      },
+      "quartz": {
+        "label": "Quartz",
+        "description": "Never needs sealing",
+        "perSqFt": 82
+      },
+      "granite": {
+        "label": "Granite",
+        "description": "Natural stone, needs sealing",
+        "perSqFt": 88
+      }
+    },
+    "backsplashPerSqFt": 27,
+    "appliances": {
+      "_note": "Allowance for a fridge, range, dishwasher and hood, delivered and hooked up",
+      "keep": 0,
+      "standard": 5200,
+      "pro": 14500
+    },
+    "floors": {
+      "lvp": {
+        "label": "Vinyl plank",
+        "description": "Waterproof and easy to clean",
+        "perSqFt": 8
+      },
+      "tile": {
+        "label": "Tile",
+        "description": "Hardest wearing",
+        "perSqFt": 17
+      },
+      "wood": {
+        "label": "Hardwood",
+        "description": "Warm, can be refinished",
+        "perSqFt": 15
+      },
+      "carpet": {
+        "label": "Carpet",
+        "description": "Softest and warmest",
+        "perSqFt": 5.5
+      }
+    },
+    "bath": {
+      "demoPerSqFt": 26,
+      "roomPerSqFt": 52,
+      "_room": "Backer board, drywall, paint, exhaust fan and lighting",
+      "plumbing": 1900,
+      "toilet": 560,
+      "movePlumbing": 2600,
+      "heatedFloorPerSqFt": 24,
+      "niche": 380,
+      "grabBars": 320,
+      "wet": {
+        "none": 0,
+        "tub": 4100,
+        "walkin": 6900,
+        "both": 10800
+      },
+      "vanity": {
+        "single": 1250,
+        "double": 2700
+      }
+    },
+    "basement": {
+      "framePerSqFt": 33,
+      "_frame": "Framing, insulation, drywall, paint, outlets and lighting",
+      "drywallCeilingPerSqFt": 5.5,
+      "dropCeilingPerSqFt": 6.5,
+      "openCeilingPerSqFt": 2.5,
+      "bath": 11500,
+      "bedroom": 2600,
+      "_bedroom": "Walls, door and closet",
+      "egress": 4400,
+      "bar": 5600
+    },
+    "leadSafe": 700
+  }
+}

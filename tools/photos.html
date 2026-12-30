@@ -8,7 +8,7 @@ import { show, opts } from "../kit/stage.js";
 import { T, ROOFS, M, finish, group, house, slab, rect, plane, seams, box } from "../kit/parts.js";
 import { concrete, fence, fenceModel, roof, septic } from "../kit/scenes.js";
 const id = new URLSearchParams(location.search).get("id"), B = (a, b) => new T.Box3(new T.Vector3(...a), new T.Vector3(...b)), [kind, v] = id.split("-");
-opts.dpr = 2; let spec;
+opts.dpr = 2; opts.crawl = Infinity; let spec;
 if (kind === "model") {
   // The large pictures on the price guides and tools.html
   document.getElementById("s").className = "big"; const fmt = String;
@@ -17,6 +17,11 @@ if (kind === "model") {
     roof: () => roof({ kind: "house", l: 44, w: 28, stories: 2, pitch: 6, material: "architectural", skylights: 2, chimneys: 1, gutters: true, ridgeVent: true, fmt }),
     septic: () => septic({ gal: 1500, riser: false, deep: 1.7, sludge: .42, picked: true, gname: "", depthName: "", fmt }) }[v]();
   spec = { ...spec, labels: [], dims: [], pad: .92 };
+} else if (kind === "yard" || kind === "home") {
+  // Pictures for the customer portal: yard-<system>-<percent of the way to the next service>, and one family house
+  document.getElementById("s").style.cssText = kind === "home" ? "width:900px;height:640px" : "width:1200px;height:660px"; opts.dpr = 1.5;
+  if (kind === "home") spec = { ...roof({ kind: "house", l: 40, w: 28, stories: 2, pitch: 8, material: "architectural", skylights: 0, chimneys: 1, gutters: true, fmt: String }), labels: [], dims: [], pad: .92 };
+  else { const [, sys, pct] = id.split("-"); spec = septic({ gal: 1500, riser: true, deep: 1.7, sludge: .08 + .62 * pct / 100, picked: true, gname: "", depthName: "", mound: sys === "mound", sand: sys === "sand_filter", aeration: sys === "aerobic", fmt: String }); spec.frame = B([-22, -11, -15], [22, 15.5, 0]); spec.pad = .97; }
 } else if (kind === "fence") {
   const h = { privacy: 6, picket: 4, chain: 5, rail: 4, aluminum: 5 }[v], g = group(slab(rect(-14, -7, 14, 5), 1, M.lawn(), -1, .1)), f = fence({ style: v, mat: { chain: "chain", aluminum: "aluminum" }[v] || "wood", h }, 24, { seed: 5 }); f.position.set(-12, 0, -1); g.add(f);
   spec = { root: g, frame: B([-5.6, -.2, -1], [5.6, 6.3, -1]), cam: { az: -24, el: 12, fov: 18 }, pad: 1 };

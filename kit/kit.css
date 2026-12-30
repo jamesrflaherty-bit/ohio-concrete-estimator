@@ -306,10 +306,10 @@ details.demo pre { white-space: pre-wrap; overflow-wrap: anywhere; background: v
 .about li strong { display: block; font-weight: 560; font-size: 19px; letter-spacing: -.014em; color: var(--text); }
 .about a { font-weight: 560; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 @media (min-width: 720px) { .about ul { grid-template-columns: repeat(3, 1fr); } }
-.foot { position: relative; z-index: 6; background: var(--primary-dark); color: #d3d7da; padding: 32px 20px 36px; font-size: 16px; }
+.foot { position: relative; z-index: 6; background: color-mix(in srgb, var(--bg) 45%, var(--surface)); color: var(--muted); padding: 32px 20px 36px; font-size: 16px; }
 .foot > * { max-width: 1240px; margin-inline: auto; }
-.foot a { color: #fff; }
-.foot .fn { color: #fff; font-weight: 560; font-size: 20px; letter-spacing: -.016em; margin-bottom: 4px; }
+.foot a { color: var(--text); }
+.foot .fn { color: var(--text); font-weight: 560; font-size: 20px; letter-spacing: -.016em; margin-bottom: 4px; }
 .foot .fine { margin-top: 12px; }
 @media (max-width: 380px) { .top-in { padding-inline: 14px; gap: 10px; } .hdr-cta b { font-size: 15px; } .brand .name { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

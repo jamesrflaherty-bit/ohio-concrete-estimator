@@ -11,7 +11,9 @@ const views = new Set();
 let running = false, perFrame = 3, last = 0, slow = 0;
 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-export const opts = { samples: 72, warm: 9, dpr: 2 };
+// crawl: if one pass keeps taking longer than this many ms, the machine has no real 3D and gets the flat drawing.
+export const opts = { samples: 72, warm: 9, dpr: 2, crawl: 90 };
+let drew = 0, ticks = 0, crawling = 0, off = false;
 
 function init() {
   gl = new T.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
@@ -92,14 +94,16 @@ function tick(now) {
   if (v.n > 3) perFrame = Math.max(1, Math.min(8, perFrame + (dt < 22 ? .5 : dt > 40 ? -1 : 0)));
   // A device that struggles gets a simpler picture instead of a long wait.
   if (v.n > 9 && dt > 110 && perFrame <= 1 && ++slow === 4) opts.samples = Math.min(opts.samples, 28);
-  const goal = v.n === 0 ? opts.warm : Math.floor(perFrame);
-  for (let i = 0; i < goal && v.n < opts.samples; i++) sample(v);
+  // The first pass also loads textures, so it doesn't count.
+  if (drew && ++ticks > 1) { crawling = dt / drew > opts.crawl ? crawling + 1 : 0; if (crawling === 2) { off = true; running = false; window.dispatchEvent(new Event("model-off")); return; } }
+  const goal = v.n === 0 ? (ticks ? opts.warm : Math.min(3, opts.warm)) : Math.floor(perFrame);
+  for (drew = 0; drew < goal && v.n < opts.samples; drew++) sample(v);
   present(v);
   if (!v.shown) { v.shown = true; v.el.classList.add("ready"); }
   if (v.n >= opts.samples) { v.el.setAttribute("data-done", v.rev); active = null; }
   requestAnimationFrame(tick);
 }
-function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+function wake() { if (!running && !off) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
 function restart(v) { v.n = 0; v.el.removeAttribute("data-done"); wake(); }
 
 // ---------- labels: hairlines and small type over the picture ----------

@@ -185,7 +185,7 @@ When embedded, the header and headline are left out, since the host page has its
 
 ## Scale models
 
-Next to the questions, customers see a 3D model of their own job. It loads after the page is ready to use (about 160 KB compressed, once). If a browser can't show 3D, is saving data, or the files are missing, the flat drawing shows instead and nothing else changes.
+Next to the questions, customers see a 3D model of their own job. It loads after the page is ready to use (about 160 KB compressed, once). If a computer is too slow for 3D, is saving data, or the files are missing, the flat drawing shows instead and nothing else changes.
 
 - Upload the whole `kit/` folder next to `index.html`. Without it the concrete estimator still works, with flat drawings.
 - `kit/three.js` is a trimmed copy of three.js 0.180 (MIT license).

@@ -157,7 +157,7 @@ export function septic(d) {
   const sod = top.concat(top.slice().reverse().map((p) => [p[0], p[1] + .28])); g.add(profile(sod, -z0 + .04, M.lawn(), z0, .02));
   // House, with its basement open to the cut
   const h = house({ l: 11.6, w: 11.5, h: 9.4, pitch: 7, over: .8 }); h.position.set(hx, .2, -7.2); g.add(h, box(11.2, .4, 6, M.pale(), hx, -7.6, -3), box(.7, 7.6, 6, M.pale(), hx - 5.25, -7.6, -3), box(.7, 7.6, 6, M.pale(), hx + 5.25, -7.6, -3), box(11.2, 7.6, .4, M.plaster(), hx, -7.6, -5.8), box(11.2, .5, 6, M.pale(), hx, -.45, -3));
-  const pp = M.pipe(), iy = ty - 1, oy = ty - 1.35, fy = d.mound ? .9 : -3.6; g.add(tube([[hx + 1.5, 0, -1], [hx + 1.5, -3, -1], [hx + 1.8, Math.min(-3.4, iy + .6), -.9], [hx + 5.6, Math.min(-3.5, iy + .45), -.6], [tx + .6, iy, -.5]], .24, pp));
+  const pp = M.pipe(), iy = ty - 1, oy = ty - 1.35, fy = d.mound ? .9 : -3.6; g.add(tube([[hx + 1.5, 0, -1], [hx + 1.5, iy + 1, -1], [hx + 1.9, iy + .66, -.9], [hx + 4.8, iy + .5, -.5], [hx + 5.9, iy + .42, .02], [tx + .1, iy, .02]], .24, pp));
   // Tank: walls, then what has settled inside
   const tm = tex("plain", "#c6c5bf", 5), W = .5; g.add(box(tw, W, 5.6, tm, (tx + tr) / 2, ty - th, -2.6, .05), box(tw, W, 5.6, tm, (tx + tr) / 2, ty - W, -2.6, .05), box(W, th - 2 * W, 5.6, tm, tx + W / 2, ty - th + W, -2.6, .03), box(W, th - 2 * W, 5.6, tm, tr - W / 2, ty - th + W, -2.6, .03), box(tw - .2, th - .4, .3, M.dark(), (tx + tr) / 2, ty - th + .2, -5.2, 0));
   const iw = tw - 2 * W, cx = (tx + tr) / 2, y0 = ty - th + W, full = 4.1, sl = Math.max(.25, d.sludge * 4.4), sc = .16 + sl * .16, water = flat("#7ea09b", { roughness: .16, envMapIntensity: 2.4 });
@@ -167,10 +167,11 @@ export function septic(d) {
   // Lids
   const L = d.aeration ? [.2, .42] : [.2, .8]; for (const u of L) { const x = tx + tw * u; if (d.riser) g.add(mesh(new T.CylinderGeometry(1, 1, up + .3, 32), flat("#5c7a66", { roughness: .6 }), x, -up / 2 + .15, -.9), mesh(new T.CylinderGeometry(1.2, 1.2, .26, 36), flat("#466351", { roughness: .5 }), x, .46, -.9)); else g.add(mesh(new T.CylinderGeometry(1, 1, .3, 32), M.pale(), x, ty + .14, -.9)); }
   // Drain field
-  const fx = tr + 3.2; g.add(box(x1 - fx - .6, 1.7, 5, M.gravel(), (fx + x1 - .6) / 2, fy - 1.1, -2.42, .05), tube([[tr - .5, oy, -.5], [tr + 1.4, oy, -.4], [fx - .2, fy + .02, -.1], [fx + 1.5, fy, .02], [x1 - .8, fy, .02]], .22, pp), many(new T.SphereGeometry(.075, 10, 8), M.dark(), Array.from({ length: Math.floor((x1 - fx - 3) / .8) }, (_, i) => [fx + 1.9 + i * .8, fy - .03, .2, 0])));
-  g.add(many(new T.SphereGeometry(.15, 14, 12), flat("#a9ccd6", { roughness: .15, envMapIntensity: 3 }), Array.from({ length: 18 }, (_, i) => [fx + 1.4 + (i % 9) * ((x1 - fx - 3) / 9), fy - 1.75 - Math.floor(i / 9) * .75 - (i % 2) * .3, .08, 0, .8, 1.35, .8])));
+  const fx = tr + (d.mound ? 6.8 : 3.2), xe = x1 - (d.mound ? 3.4 : .6); if (d.sand) g.add(box(xe - fx, 2.6, 5, tex("plain", "#cdb78c", 5, { bumpScale: 5 }), (fx + xe) / 2, fy - 3.75, -2.42, .05));
+  g.add(box(xe - fx, 1.7, 5, M.gravel(), (fx + xe) / 2, fy - 1.1, -2.42, .05), tube([[tr - .1, oy, .02], [tr + 1.2, oy, .02], [fx - .4, fy + .02, .02], [fx + 1.5, fy, .02], [xe - .2, fy, .02]], .22, pp), many(new T.SphereGeometry(.075, 10, 8), M.dark(), Array.from({ length: Math.floor((xe - fx - 2.4) / .8) }, (_, i) => [fx + 1.9 + i * .8, fy - .03, .2, 0])));
+  g.add(many(new T.SphereGeometry(.15, 14, 12), flat("#a9ccd6", { roughness: .15, envMapIntensity: 3 }), Array.from({ length: 18 }, (_, i) => [fx + 1.4 + (i % 9) * ((xe - fx - 2.4) / 9), fy - 1.75 - Math.floor(i / 9) * .75 - (i % 2) * .3, .08, 0, .8, 1.35, .8])));
   g.add(trees([[tr + 6, -11, 10], [x1 - 3, -12, 12]], d.mound ? .6 : .2));
-  const labels = [{ p: [fx + (x1 - fx) * .45, fy - 3.400, 0], text: d.mound ? "Mound" : "Leach field", light: true }]; if (d.picked) labels.push({ p: [cx, ty - th - 1.15, 0], text: "Tank, " + d.gname, light: true }); if (sl > .8) labels.push({ p: [cx, y0 + sl / 2 - .18, 0], text: "Sludge", light: true });
+  const labels = [{ p: [fx + (x1 - fx) * .45, fy - 3.400, 0], text: d.sand ? "Sand filter" : d.mound ? "Mound" : "Leach field", light: true }]; if (d.picked) labels.push({ p: [cx, ty - th - 1.15, 0], text: "Tank, " + d.gname, light: true }); if (sl > .8) labels.push({ p: [cx, y0 + sl / 2 - .18, 0], text: "Sludge", light: true });
   if (d.lost) labels.push({ p: [cx, ty + .3, 0], text: "Lid not found", dy: -76, dx: 0 });
   labels.push({ p: [hx, -4.6, -2], text: "House" });
   const dims = d.depthName ? [{ a: [cx, .1, .1], b: [cx, ty + .05, .1], text: d.depthName, light: true, side: -1 }] : [];

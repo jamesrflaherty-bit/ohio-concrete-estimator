@@ -125,7 +125,7 @@ function overlay(v) {
     const p = at(v, l.p), q = [p[0] + (l.dx || 0) * v.w / 600, p[1] + (l.dy || 0) * v.w / 600];
     q[1] = Math.max(fs + 14, Math.min(v.h - 14, q[1]));
     if (l.dx || l.dy) h += `<path d="M${r(p[0])} ${r(p[1])}L${r(q[0])} ${r(q[1])}"${l.light ? ' class="lt"' : ""}/><circle cx="${r(p[0])}" cy="${r(p[1])}" r="2.6"${l.light ? ' class="lt"' : ""}/>`;
-    const an = l.anchor || (l.dx > 0 ? "start" : l.dx < 0 ? "end" : "middle"); h += text(q[0] + (an === "start" ? 6 : an === "end" ? -6 : 0), q[1] + (an === "middle" && l.dy < 0 ? -7 : 5), l.text, { anchor: an, light: l.light, pick: l.pick });
+    const an = l.anchor || (l.dx > 0 ? "start" : l.dx < 0 ? "end" : "middle"); h += text(q[0] + (an === "start" ? 6 : an === "end" ? -6 : 0), q[1] + (an !== "middle" || !l.dy ? 5 : l.dy < 0 ? -7 : fs + 1), l.text, { anchor: an, light: l.light, pick: l.pick });
   }
   v.svg.setAttribute("viewBox", `0 0 ${v.w} ${v.h}`); v.svg.innerHTML = h;
 }

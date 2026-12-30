@@ -1,5 +1,5 @@
 {
-  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with a real contractor's numbers before going live. Prices are what the contractor's COST is; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored.",
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a demo number, set so the totals land near what Northeast Ohio contractors publish online (see PRICES.md). It is nobody's real quote. Replace ALL of them with a real contractor's numbers before going live. Prices are what the contractor's COST is; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored.",
 
   "business": {
     "name": "Flaherty Concrete (Demo)",
@@ -108,7 +108,7 @@
       "askNewOrReplacement": true,
       "thicknessOptions": [5, 6],
       "defaultThickness": 5,
-      "basePerSqFt": { "5": 9.0, "6": 10.25 },
+      "basePerSqFt": { "5": 6.5, "6": 7.6 },
       "defaultReinforcement": "rebar",
       "permit": { "fee": 0, "label": "", "note": "Some cities require a permit for driveway replacement. We'll confirm during your visit." }
     },
@@ -117,7 +117,7 @@
       "description": "Backyard patio or pad",
       "thicknessOptions": [4, 5, 6],
       "defaultThickness": 4,
-      "basePerSqFt": { "4": 8.5, "5": 9.5, "6": 10.75 },
+      "basePerSqFt": { "4": 6.3, "5": 7.1, "6": 8.1 },
       "defaultReinforcement": "fiber"
     },
     "sidewalk": {
@@ -125,7 +125,7 @@
       "description": "Front walk, side path or public sidewalk",
       "thicknessOptions": [4, 5],
       "defaultThickness": 4,
-      "basePerSqFt": { "4": 9.0, "5": 10.0 },
+      "basePerSqFt": { "4": 6.8, "5": 7.6 },
       "defaultReinforcement": "fiber",
       "permit": { "fee": 0, "label": "", "note": "Public sidewalk replacement may need a city permit." }
     },
@@ -134,7 +134,7 @@
       "description": "New slab or floor replacement",
       "thicknessOptions": [4, 5, 6],
       "defaultThickness": 5,
-      "basePerSqFt": { "4": 7.5, "5": 8.25, "6": 9.25 },
+      "basePerSqFt": { "4": 6, "5": 6.6, "6": 7.5 },
       "defaultReinforcement": "wire_mesh"
     },
     "apron": {
@@ -142,7 +142,7 @@
       "description": "Where the driveway meets the street",
       "thicknessOptions": [6],
       "defaultThickness": 6,
-      "basePerSqFt": { "6": 12.5 },
+      "basePerSqFt": { "6": 10 },
       "defaultReinforcement": "rebar",
       "permit": { "fee": 150, "label": "City right-of-way permit (placeholder)", "note": "Most cities require a right-of-way or curb-cut permit for apron work. The fee varies by city." }
     },
@@ -161,28 +161,28 @@
     "_note": "perSqFt is added per square foot. multiplier (optional) scales the base concrete price; 1 means no change.",
     "broom": { "label": "Broom finish", "description": "Standard finish. Grippy when wet.", "perSqFt": 0, "multiplier": 1 },
     "exposed_aggregate": { "label": "Exposed aggregate", "description": "Small stones show on top. Rough, no-slip look.", "perSqFt": 3.0, "multiplier": 1 },
-    "stamped": { "label": "Stamped", "description": "Patterned to look like stone or brick", "perSqFt": 6.5, "multiplier": 1 },
+    "stamped": { "label": "Stamped", "description": "Patterned to look like stone or brick", "perSqFt": 5.5, "multiplier": 1 },
     "colored": { "label": "Colored", "description": "Color mixed in, so it won't wear off", "perSqFt": 2.25, "multiplier": 1 },
-    "stamped_colored": { "label": "Stamped + colored", "description": "Stone or brick pattern with color added", "perSqFt": 8.5, "multiplier": 1 }
+    "stamped_colored": { "label": "Stamped + colored", "description": "Stone or brick pattern with color added", "perSqFt": 7.5, "multiplier": 1 }
   },
 
   "tearOut": {
     "_note": "Removal labor per sq ft, plus disposal/haul-off per sq ft.",
-    "concrete": { "label": "Concrete", "perSqFt": 3.0 },
-    "asphalt": { "label": "Asphalt", "perSqFt": 1.75 },
-    "disposalPerSqFt": 0.75
+    "concrete": { "label": "Concrete", "perSqFt": 2 },
+    "asphalt": { "label": "Asphalt", "perSqFt": 1.2 },
+    "disposalPerSqFt": 0.6
   },
 
   "reinforcement": {
     "fiber": { "label": "Fiber mesh", "description": "Fibers mixed into the concrete", "perSqFt": 0.3 },
     "wire_mesh": { "label": "Wire mesh", "description": "Welded wire grid", "perSqFt": 0.55 },
-    "rebar": { "label": "Rebar", "description": "Steel bars. Best for driveways that hold trucks.", "perSqFt": 1.2 }
+    "rebar": { "label": "Rebar", "description": "Steel bars. Best for driveways that hold trucks.", "perSqFt": 0.9 }
   },
 
   "base": {
     "_note": "Applied per sq ft when the homeowner says yes or not sure.",
-    "gravelPerSqFt": 1.4,
-    "gradingPerSqFt": 0.8
+    "gravelPerSqFt": 1.2,
+    "gradingPerSqFt": 0.6
   },
 
   "access": {

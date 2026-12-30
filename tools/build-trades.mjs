@@ -93,7 +93,7 @@ ${costCss(cfg)}
 <body>
 <header><div class="in"><a href="${esc(biz.website || "./")}">${brand(biz)}</a>${tel}</div></header>
 <main>
-${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
+${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business is made up. Prices are examples set near what Northeast Ohio contractors publish online. They are not quotes.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator.</p>
 <a class="btn" href="./">Price your job</a></div><img src="../kit/photos/model-${id}.webp" srcset="../kit/photos/small/model-${id}.webp 800w, ../kit/photos/model-${id}.webp 1600w" sizes="(min-width: 960px) 60vw, 100vw" fetchpriority="high" alt="${esc(ALT[id])}" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by job</h2>
@@ -152,7 +152,7 @@ ${FONT}
 </head>
 <body>
 <main>
-<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Five working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
+<div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Five working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business here is made up, and every price is an example set near what Northeast Ohio contractors publish online.</p></div>
 <div class="rows">
 ${rows.map((r) => `<section class="tool"><img src="kit/photos/model-${r.id}.webp" srcset="kit/photos/small/model-${r.id}.webp 800w, kit/photos/model-${r.id}.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="${esc(alt[r.id])}" width="1600" height="1120"><div class="say"><h2>${r.name}</h2><p>${esc(r.text)}</p><div class="links"><a class="btn btn-primary" href="${r.href}">Try the ${r.name.toLowerCase()} estimator</a><a href="${r.href === "./" ? "" : r.href}cost.html" aria-label="${r.name} price guide">Price guide</a></div></div></section>`).join("\n")}
 </div>

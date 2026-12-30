@@ -139,7 +139,7 @@ ${costCss(cfg)}
 <body>
 <header><div class="in"><a href="./">${brand(biz)}</a>${biz.phone ? `<a href="tel:${esc(biz.phone.replace(/[^\d+]/g, ""))}">${esc(biz.phone)}</a>` : ""}</div></header>
 <main>
-${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
+${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business is made up. Prices are examples set near what Northeast Ohio contractors publish online. They are not quotes.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical installed prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator. Your price depends on size, finish, access and what has to come out first.</p>
 <a class="btn" href="./">Price your project</a></div><img src="kit/photos/model-concrete.webp" srcset="kit/photos/small/model-concrete.webp 800w, kit/photos/model-concrete.webp 1600w" sizes="(min-width: 960px) 60vw, 100vw" fetchpriority="high" alt="A scale model of a stamped slab cut open to show the rebar, gravel and soil" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by project</h2>

@@ -1,5 +1,5 @@
 {
-  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
+  "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a demo number, set so the totals land near what Northeast Ohio contractors publish online (see PRICES.md). It is nobody's real quote. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
   "business": {
     "name": "Flaherty Septic (Demo)",
     "tagline": "Septic pumping, inspection and lid risers",
@@ -228,9 +228,9 @@
   "prices": {
     "_note": "PLACEHOLDER costs. pump = by tank size in gallons, disposal included.",
     "pump": {
-      "1000": 270,
-      "1500": 345,
-      "2000": 430
+      "1000": 310,
+      "1500": 395,
+      "2000": 480
     },
     "inspection": 180,
     "aerationService": 60,

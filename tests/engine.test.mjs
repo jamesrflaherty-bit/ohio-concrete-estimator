@@ -45,7 +45,7 @@ test("validation explains mistakes in plain words", () => {
 test("basic driveway: concrete with waste + rebar, marked up", () => {
   const e = CE.computeEstimate(cfg, base(), JULY);
   assert.equal(e.area, 480);
-  const expected = (480 * 9.0 * 1.08 + 480 * 1.2) * markup;
+  const expected = (480 * 6.5 * 1.08 + 480 * 0.9) * markup;
   close(line(e, "concrete").amount, expected, "concrete line");
   close(e.total, expected, "total");
   assert.equal(line(e, "finish").amount, 0);
@@ -66,9 +66,9 @@ test("removal, base, finish, access and add-ons each get a line", () => {
     gravel: "yes", grading: "not_sure", finish: "stamped", access: "pump",
     addOns: { sealing: true, drainage: true, border: true }, addOnQty: { drainage: "2", border: "" },
   }), JULY);
-  close(line(e, "removal").amount, 480 * (1.75 + 0.75) * markup, "removal uses project area when blank");
-  close(line(e, "base").amount, 480 * (1.4 + 0.8) * markup, "base");
-  close(line(e, "finish").amount, 480 * 6.5 * markup, "stamped");
+  close(line(e, "removal").amount, 480 * (1.2 + 0.6) * markup, "removal uses project area when blank");
+  close(line(e, "base").amount, 480 * (1.2 + 0.6) * markup, "base");
+  close(line(e, "finish").amount, 480 * 5.5 * markup, "stamped");
   close(line(e, "access").amount, 950 * markup, "pump flat fee");
   const items = line(e, "addons").items;
   assert.equal(items.length, 3);
@@ -79,7 +79,7 @@ test("removal, base, finish, access and add-ons each get a line", () => {
 
 test("wheelbarrow access is a percentage of pour costs", () => {
   const e = CE.computeEstimate(cfg, base({ access: "wheelbarrow" }), JULY);
-  close(line(e, "access").amount, (480 * 9 * 1.08 + 480 * 1.2) * 0.18 * markup, "18%");
+  close(line(e, "access").amount, (480 * 6.5 * 1.08 + 480 * 0.9) * 0.18 * markup, "18%");
 });
 
 test("minimum job charge tops up small jobs", () => {
@@ -97,12 +97,12 @@ test("apron adds the permit at cost, without markup", () => {
 test("steps are priced per step per foot of width", () => {
   const e = CE.computeEstimate(cfg, base({ projectType: "steps", thickness: null, steps: { count: "4", widthFt: "5" }, addOns: { steps: true } }), JULY);
   assert.equal(e.area, 4 * 5 * 1.5);
-  close(line(e, "concrete").amount, (4 * 5 * 85 + 30 * 1.2) * markup, "steps concrete");
+  close(line(e, "concrete").amount, (4 * 5 * 85 + 30 * 0.9) * markup, "steps concrete");
   assert.equal(line(e, "addons"), undefined, "the 'add steps' add-on is ignored for a steps project");
 });
 
 test("cold-weather surcharge: applied, possible, noted, or not", () => {
-  const pour = 480 * 9 * 1.08 + 480 * 1.2;
+  const pour = 480 * 6.5 * 1.08 + 480 * 0.9;
   const jan = CE.computeEstimate(cfg, base({ timeline: "asap" }), JAN);
   close(line(jan, "seasonal").amount, pour * 0.08 * markup, "ASAP in January");
   const july = CE.computeEstimate(cfg, base({ timeline: "asap" }), JULY);

@@ -24,7 +24,7 @@ embed-example.html   shows the estimator dropped into an existing website
 tests/               node --test tests/*.mjs
 ```
 
-> **Every price in `config.json` is a PLACEHOLDER.** Replace them all with the contractor's real numbers before going live.
+> **Every price in `config.json` is a PLACEHOLDER.** They are set near published Northeast Ohio prices ([PRICES.md](PRICES.md)). Replace them all with the contractor's real numbers before going live.
 
 ---
 

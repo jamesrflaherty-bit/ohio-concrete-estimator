@@ -28,8 +28,8 @@ test("demo pages are kept out of search until indexable is true", () => {
     assert.match(demo[f], /name="robots" content="noindex"/);
     assert.doesNotMatch(live[f], /name="robots"/);
   }
-  assert.match(demo["cost.html"], /made-up examples/);
-  assert.doesNotMatch(live["cost.html"], /made-up examples/);
+  assert.match(demo["cost.html"], /The business is made up. Prices are examples/);
+  assert.doesNotMatch(live["cost.html"], /The business is made up. Prices are examples/);
 });
 
 test("text from config.json can't break out of the page", () => {

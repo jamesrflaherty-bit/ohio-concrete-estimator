@@ -80,9 +80,9 @@ test("roof: a typed-in roof area is used as is", () => {
 
 test("septic: tank size, digging, hose and risers", () => {
   const { est } = setup("septic");
-  near(est({ ptype: "pump" }).total, 270 * MARKUP);
-  near(est({ ptype: "pump", tank: "unsure", bedrooms: "mid" }).total, 345 * MARKUP);
-  near(est({ ptype: "pump_inspect", lids: "lost", depth: "deep", distance: "far", riser: true }).total, (270 + 180 + 90 + 150 + 85 + 330) * MARKUP);
+  near(est({ ptype: "pump" }).total, 310 * MARKUP);
+  near(est({ ptype: "pump", tank: "unsure", bedrooms: "mid" }).total, 395 * MARKUP);
+  near(est({ ptype: "pump_inspect", lids: "lost", depth: "deep", distance: "far", riser: true }).total, (310 + 180 + 90 + 150 + 85 + 330) * MARKUP);
   assert.equal(line(est({ ptype: "pump", lids: "surface", depth: "deep", riser: true }), "riser"), 0, "no riser when the lids are already at ground level");
   assert.equal(line(est({ ptype: "inspect", distance: "far" }), "hose"), 0, "no hose without pumping");
   assert.match(est({ ptype: "pump", signs: "backup" }).notes[0], /call us now/);
@@ -93,7 +93,7 @@ test("remodel: a kitchen worked out by hand", () => {
   const M = 1.12 * 1.15 * 1.08, x = { ptype: "kitchen", length: "14", width: "12", older: "no" };
   // L shape: 14 ft on the back wall and 7 ft on the side, less 5.5 ft for the fridge and range
   assert.equal(T.cabinetFeet(a(x)), 21);
-  near(est(x).total, (168 * (8 + 32 + 8) + 21 * 450 + 15.5 * 2.1 * 82 + 5200 + 1400) * M);
+  near(est(x).total, (168 * (10 + 38 + 8) + 21 * 450 + 15.5 * 2.1 * 82 + 5200 + 1400) * M);
   near(est({ ...x, length: "12", width: "14" }).total, est(x).total, "typed the other way round");
   near(line(est({ ...x, moving: "moves" }), "moving"), 2800 * M);
   near(line(est({ ...x, backsplash: true }), "backsplash"), 15.5 * 1.5 * 27 * M);
@@ -103,10 +103,10 @@ test("remodel: a kitchen worked out by hand", () => {
 
 test("remodel: bathrooms and basements worked out by hand", () => {
   const { a, est } = setup("remodel"), M = 1.12 * 1.15 * 1.08;
-  near(est({ ptype: "bath", length: "8", width: "5" }).total, (40 * (26 + 52 + 17) + 4100 + 1250 + 560 + 1900) * M);
+  near(est({ ptype: "bath", length: "8", width: "5" }).total, (40 * (34 + 70 + 17) + 5400 + 1500 + 650 + 2400) * M);
   const b = { ptype: "basement", length: "30", width: "24" };
   near(est(b).total, 720 * (22 + 5.5 + 8) * M);
-  near(est({ ...b, bedroom: true, addBath: true }).total - est(b).total, (11500 + 2600 + 4400) * M);
+  near(est({ ...b, bedroom: true, addBath: true }).total - est(b).total, (11500 + 2600 + 3500) * M);
   assert.ok(est({ ...b, bedroom: true }).notes.some((n) => /escape window/.test(n)));
   // Answers left over from another room never reach the price or the lead
   near(est({ ...b, island: true, heated: true, moving: "moves", vanity: "double" }).total, est(b).total);
@@ -116,19 +116,19 @@ test("remodel: bathrooms and basements worked out by hand", () => {
 
 test("remodel: barns, additions and golf simulators worked out by hand", () => {
   const { KE, T, cfg, a, est } = setup("remodel"), M = 1.12 * 1.15 * 1.08, B = { ptype: "barn", length: "40", width: "30", barnH: "10", doors: "2" };
-  near(est(B).total, (1200 * (17 + 6) + 2 * 1900) * M);
-  near(est({ ...B, base: "gravel" }).total, (1200 * (17 + 1.6) + 2 * 1900) * M);
+  near(est(B).total, (1200 * (16 + 6) + 2 * 1900) * M);
+  near(est({ ...B, base: "gravel" }).total, (1200 * (16 + 1.6) + 2 * 1900) * M);
   near(est({ ...B, barnH: "14" }).total - est(B).total, 1200 * 4 * .8 * M);
-  near(est({ ...B, inside: "insulated", base: "gravel", shopPower: true, lift: true }).total, (1200 * (17 + 6 + 11) + 3800 + 3200 + 4300) * M, "insulated means concrete");
-  near(est({ ...B, inside: "finished", porch: true, addBath: true }).total, (1200 * (17 + 6 + 36 + 8) + 3800 + 40 * 8 * 15 + 13500) * M);
+  near(est({ ...B, inside: "insulated", base: "gravel", shopPower: true, lift: true }).total, (1200 * (16 + 6 + 10) + 3800 + 3200 + 4300) * M, "insulated means concrete");
+  near(est({ ...B, inside: "finished", porch: true, addBath: true }).total, (1200 * (16 + 6 + 36 + 8) + 3800 + 40 * 8 * 15 + 13500) * M);
   const A = { ptype: "addition", length: "20", width: "16", older: "no" };
-  near(est(A).total, (320 * (92 + 4 + 33 + 8) + 4200 + 4200) * M);
+  near(est(A).total, (320 * (84 + 4 + 33 + 8) + 4200 + 4200) * M);
   near(est({ ...A, golf: true, simAdd: "premium" }).total - est(A).total, 31000 * M);
   const G = { ptype: "golf", length: "20", width: "16", older: "no", ceilR: "high" };
   near(est(G).total, (320 * (12 + 9) + 13500) * M);
   // The same barn and addition prices, whichever way they get there
-  near(est({ ...G, where: "barn", barnH: "10", doors: "1", inside: "insulated" }).total, (320 * (17 + 6 + 11 + 9) + 1900 + 13500) * M);
-  near(est({ ...G, where: "addition", ceilA: "9" }).total, (320 * (92 + 4 + 33 + 9) + 8400 + 13500) * M);
+  near(est({ ...G, where: "barn", barnH: "10", doors: "1", inside: "insulated" }).total, (320 * (16 + 6 + 10 + 9) + 1900 + 13500) * M);
+  near(est({ ...G, where: "addition", ceilA: "9" }).total, (320 * (84 + 4 + 33 + 9) + 8400 + 13500) * M);
   // A simulator needs heat and headroom, and a barn has no old paint
   assert.equal(a({ ...G, where: "barn", inside: "shell" }).inside, "insulated"); assert.equal(a({ ...G, where: "addition", ceilA: "8" }).ceilA, "9");
   near(line(est({ ...B, older: "yes" }), "lead"), 0); assert.ok(line(est({ ...A, older: "yes" }), "lead") > 0);
@@ -216,7 +216,7 @@ for (const id of TRADES) {
   test(`${id}: demo pages are not indexed and say the prices are made up`, () => {
     const out = build(id);
     assert.match(out.index, /name="robots" content="noindex"/);
-    assert.match(out.cost, /made-up examples/);
+    assert.match(out.cost, /The business is made up. Prices are examples/);
     const ld = JSON.parse(out.cost.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const body = out.cost.slice(out.cost.indexOf("<main")).replace(/&#39;/g, "'").replace(/&amp;/g, "&");
     for (const q of ld["@graph"].find((g) => g["@type"] === "FAQPage").mainEntity) { assert.ok(body.includes(q.name), q.name); assert.ok(body.includes(q.acceptedAnswer.text), q.name); }

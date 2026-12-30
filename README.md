@@ -13,6 +13,7 @@ cost.html            price guide for search engines and AI assistants (generated
 kit/                 shared look and drawing code. build-seo.mjs copies it into index.html
 kit/stage.js, scenes.js, parts.js, three.js   the 3D scale models (loaded after the page; optional)
 kit/photos/          option photos and the large pictures, rendered from the same models by tools/photos.html
+kit/photos/small/    phone-size copies of the same pictures
 tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
 fence/ roof/ septic/ the other estimators, each with its own config.json
 tools.html           one page showing all four, for sales calls (generated)

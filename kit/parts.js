@@ -6,11 +6,18 @@ export function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; r
 const TAU = Math.PI * 2, cache = {};
 
 // ---------- textures, painted once on a canvas ----------
+/** A phone's picture is small, so it gets smaller textures and shadows and is ready sooner. */
+export const SMALL = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 700;
 function hex(c) { return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); }
 function tone(c, k) { return "rgb(" + hex(c).map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join() + ")"; }
+// Fine grain from one shared table of random numbers: each row starts at a random spot in it, so nothing repeats.
+let grain = null;
 function speckle(g, n, amt, seed) {
-  const d = g.getImageData(0, 0, n, n), r = rng(seed), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const k = (r() - .5) * amt; p[i] += k; p[i + 1] += k; p[i + 2] += k; } g.putImageData(d, 0, 0);
+  if (!grain) { const r = rng(77); grain = new Float32Array(1 << 16); for (let i = 0; i < grain.length; i++) grain[i] = r() - .5; }
+  const add = new Int16Array(grain.length); for (let i = 0; i < add.length; i++) add[i] = Math.round(grain[i] * amt);
+  const d = g.getImageData(0, 0, n, n), p = d.data, r = rng(seed);
+  for (let y = 0, i = 0; y < n; y++) { let j = Math.floor(r() * 65536); for (let x = 0; x < n; x++, i += 4) { const k = add[j++ & 65535]; p[i] += k; p[i + 1] += k; p[i + 2] += k; } }
+  g.putImageData(d, 0, 0);
 }
 /** Soft cloudy variation that repeats at the edges. */
 function cloud(g, n, c, seed, count, size, alpha) {
@@ -47,13 +54,17 @@ const PAINT = {
   deck(g, b, n) { const r = rng(59), C = ["#c79f6c", "#b98f5c", "#d5b182", "#ad8450", "#dcbd92"]; g.fillStyle = C[0]; g.fillRect(0, 0, n, n); b.fillStyle = "#888"; b.fillRect(0, 0, n, n); for (let i = 0; i < 3600; i++) { g.save(); g.translate(r() * n, r() * n); g.rotate(r() * TAU); g.fillStyle = tone(C[Math.floor(r() * 5)], .9 + r() * .2); g.globalAlpha = .75; g.fillRect(-n * .02, -n * .006, n * .04 * r(), n * .012); g.restore(); } g.fillStyle = "rgba(60,38,16,.75)"; g.fillRect(0, 0, n, 4); g.fillRect(0, n / 2, n, 4); g.fillRect(n * .25, 0, 4, n / 2); g.fillRect(n * .75, n / 2, 4, n / 2); },
   mesh(g, b, n) { g.clearRect(0, 0, n, n); g.lineWidth = n * .05; g.lineCap = "square"; g.strokeStyle = "#fff"; const q = n / 2; for (let i = -1; i < 3; i++) for (let j = -1; j < 3; j++) { g.beginPath(); g.moveTo(i * q + q / 2, j * q); g.lineTo(i * q + q, j * q + q / 2); g.lineTo(i * q + q / 2, j * q + q); g.lineTo(i * q, j * q + q / 2); g.closePath(); g.stroke(); } }
 };
+// Painting is queued so the page stays responsive: the studio does a little per frame, then takes its picture.
+const todo = [];
+/** Paint queued textures for about ms milliseconds. True when none are left. */
+export function paint(ms) { const end = performance.now() + ms; while (todo.length) { todo.shift()(); if (performance.now() > end) break; } return !todo.length; }
 /** A material with real texture. tile is how many feet one repeat covers. */
 export function tex(kind, color, tile, o = {}) {
   const id = [kind, color, tile, JSON.stringify(o)].join("|"); if (cache[id]) return cache[id];
   const pid = kind + "|" + color; let p = cache[pid];
   if (!p) {
-    const n = kind === "mesh" ? 128 : 1024, a = document.createElement("canvas"), c = document.createElement("canvas"); a.width = a.height = c.width = c.height = n;
-    PAINT[kind](a.getContext("2d", { willReadFrequently: true }), c.getContext("2d", { willReadFrequently: true }), n, color); p = cache[pid] = [a, c];
+    const n = kind === "mesh" ? 128 : SMALL ? 512 : 1024, a = document.createElement("canvas"), c = document.createElement("canvas"); a.width = a.height = c.width = c.height = n;
+    todo.push(() => PAINT[kind](a.getContext("2d", { willReadFrequently: true }), c.getContext("2d", { willReadFrequently: true }), n, color)); p = cache[pid] = [a, c];
   }
   const mk = (c, srgb) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 8; t.repeat.set(1 / tile, 1 / tile); return t; };
   const m = new T.MeshStandardMaterial({ map: mk(p[0], true), roughness: .92, ...o }); if (kind !== "mesh") { m.bumpMap = mk(p[1]); m.bumpScale = o.bumpScale == null ? 1.4 : o.bumpScale; }

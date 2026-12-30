@@ -3,6 +3,7 @@
    soft shadows and contact shading. It stops working as soon as the picture is finished.
    kit/draw.js loads this file only when the browser can show 3D; otherwise the flat drawing stays. */
 import * as T from "./three.js";
+import { paint, SMALL } from "./parts.js";
 
 const BG = new T.Color("#dfe0dd"), INK = "#1b1e20";
 const KEY = 2.7, DOME = 1.75, FILL = .3;
@@ -23,7 +24,8 @@ function init() {
   scene = new T.Scene(); scene.background = BG.clone();
   cam = new T.PerspectiveCamera(20, 1, 1, 3000);
   key = new T.DirectionalLight("#fff4e6", KEY); dome = new T.DirectionalLight("#eef3fb", DOME);
-  for (const l of [key, dome]) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 1.5; l.shadow.bias = -.0004; scene.add(l, l.target); }
+  const shade = SMALL ? 1024 : 2048;
+  for (const l of [key, dome]) { l.castShadow = true; l.shadow.mapSize.set(shade, shade); l.shadow.radius = 1.5; l.shadow.bias = -.0004; scene.add(l, l.target); }
   scene.add(new T.HemisphereLight("#ffffff", "#cfc7ba", FILL));
   floor = new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.MeshStandardMaterial({ color: "#d3d4d1", roughness: 1, envMapIntensity: 0 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -90,6 +92,13 @@ function tick(now) {
   if (!v) { running = false; return; }
   if (v !== active) { active = v; v.n = 0; }
   size(v.pw, v.ph);
+  // Get ready a little at a time, so taps and scrolling never wait: paint the textures, then build the shaders in the background.
+  if (v.ready !== v.rev) {
+    drew = 0;
+    if (!paint(8)) return requestAnimationFrame(tick);
+    const rev = v.rev, go = () => { if (v.rev === rev) v.ready = rev; wake(); };
+    pose(v); light(v, 1); gl.setRenderTarget(rtScene); running = false; gl.compileAsync(v.root, cam, scene).then(go, go); return;
+  }
   // Do more or less per frame depending on how the device keeps up.
   if (v.n > 3) perFrame = Math.max(1, Math.min(8, perFrame + (dt < 22 ? .5 : dt > 40 ? -1 : 0)));
   // A device that struggles gets a simpler picture instead of a long wait.
@@ -149,7 +158,7 @@ export function show(el, spec, onPick) {
     v = { el, on: true, n: 0, turn: 0, w: 0, h: 0, rev: 0, canvas: document.createElement("canvas"), svg: document.createElementNS(NS, "svg") };
     v.ctx = v.canvas.getContext("2d"); v.svg.setAttribute("aria-hidden", "true"); el.append(v.canvas, v.svg); el.__view = v; views.add(v);
     v.ro = new ResizeObserver(() => { if (!el.isConnected) return drop(v); measure(v); }); v.ro.observe(el);
-    v.io = new IntersectionObserver((e) => { v.on = e[e.length - 1].isIntersecting; if (v.on && v.n < opts.samples) wake(); }, { rootMargin: "120px" }); v.io.observe(el);
+    v.io = new IntersectionObserver((e) => { v.on = e[e.length - 1].isIntersecting; if (v.on && v.n < opts.samples) wake(); }, { rootMargin: "400px" }); v.io.observe(el);
     gestures(v);
   }
   if (v.root) free(v.root);

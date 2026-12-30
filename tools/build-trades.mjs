@@ -13,7 +13,7 @@ const read = (name) => readFileSync(at(name), "utf8");
 
 const ALT = { fence: "A scale model of a yard with a wood privacy fence on four sides", roof: "A scale model of a two-story house with a new shingle roof", septic: "A scale model of a yard cut open to show the septic tank and leach field" };
 // Only styles we have an honest picture of: a vinyl fence must not show a wood one.
-const photo = (a) => { const st = { chain_link: "chain", split_rail: "rail" }[a.ptype] || a.ptype, own = { privacy: "wood", picket: "wood", rail: "wood", chain: "chain", aluminum: "aluminum" }[st]; return own === a.material ? `../kit/photos/fence-${st}.webp` : ""; };
+const photo = (a) => { const st = { chain_link: "chain", split_rail: "rail" }[a.ptype] || a.ptype, own = { privacy: "wood", picket: "wood", rail: "wood", chain: "chain", aluminum: "aluminum" }[st]; return own === a.material ? `../kit/photos/small/fence-${st}.webp` : ""; };
 
 /** The same engine, drawings and trade rules the browser runs. */
 export function load(id) {
@@ -95,12 +95,12 @@ ${costCss(cfg)}
 <main>
 ${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator.</p>
-<a class="btn" href="./">Price your job</a></div><img src="../kit/photos/model-${id}.webp" alt="${esc(ALT[id])}" width="1600" height="1120"></div>
+<a class="btn" href="./">Price your job</a></div><img src="../kit/photos/model-${id}.webp" srcset="../kit/photos/small/model-${id}.webp 800w, ../kit/photos/model-${id}.webp 1600w" sizes="(min-width: 960px) 60vw, 100vw" fetchpriority="high" alt="${esc(ALT[id])}" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by job</h2>
 ${table("Each range covers the job as described.", "Job", seo.examples.map((x) => ({ name: x.label, note: x.size, est: price(x.answers), photo: id === "fence" ? photo(x.answers) : "" })))}
 <p>Our minimum job is ${esc(KE.money(cfg.pricing.minimumJob))}.</p></section>
 <section class="in"><h2>${esc(T.seo.byStyle.title)}</h2>
-${table(seo.compareCaption, T.seo.byStyle.col, seo.compare.map((x) => ({ name: x.label, note: x.note, est: price(x.answers), photo: id === "roof" ? `../kit/photos/roof-${x.answers.material}.webp` : "" })))}</section>
+${table(seo.compareCaption, T.seo.byStyle.col, seo.compare.map((x) => ({ name: x.label, note: x.note, est: price(x.answers), photo: id === "roof" ? `../kit/photos/small/roof-${x.answers.material}.webp` : "" })))}</section>
 <section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map(([q, a]) => `<div><h3>${esc(q)}</h3>\n<p>${esc(a)}</p></div>`).join("\n")}
@@ -153,7 +153,7 @@ ${FONT}
 <main>
 <div class="intro"><h1>Customers see their own job, and what it costs</h1><p>Four working estimators. Each one draws the job as the customer answers, shows a price range, and sends you the lead. Every business and price here is a made-up example.</p></div>
 <div class="rows">
-${rows.map((r) => `<section class="tool"><img src="kit/photos/model-${r.id}.webp" alt="${esc(alt[r.id])}" width="1600" height="1120"><div class="say"><h2>${r.name}</h2><p>${esc(r.text)}</p><div class="links"><a class="btn btn-primary" href="${r.href}">Try the ${r.name.toLowerCase()} estimator</a><a href="${r.href === "./" ? "" : r.href}cost.html" aria-label="${r.name} price guide">Price guide</a></div></div></section>`).join("\n")}
+${rows.map((r) => `<section class="tool"><img src="kit/photos/model-${r.id}.webp" srcset="kit/photos/small/model-${r.id}.webp 800w, kit/photos/model-${r.id}.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="${esc(alt[r.id])}" width="1600" height="1120"><div class="say"><h2>${r.name}</h2><p>${esc(r.text)}</p><div class="links"><a class="btn btn-primary" href="${r.href}">Try the ${r.name.toLowerCase()} estimator</a><a href="${r.href === "./" ? "" : r.href}cost.html" aria-label="${r.name} price guide">Price guide</a></div></div></section>`).join("\n")}
 </div>
 </main>
 </body>

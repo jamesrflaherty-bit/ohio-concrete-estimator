@@ -118,7 +118,7 @@ var DW = (function () {
     }).catch(function (e) { if (window.console) console.warn("Showing the flat drawing instead.", e); flat(); });
   }
   /** A small photo of the material, with the drawn swatch underneath in case it can't load. */
-  function photo(id, drawn) { return drawn + '<img src="' + base + "photos/" + id + '.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }
+  function photo(id, drawn) { return drawn + '<img src="' + base + "photos/" + id + '.webp" srcset="' + base + "photos/small/" + id + ".webp 480w, " + base + "photos/" + id + '.webp 800w" sizes="(min-width: 960px) 300px, 46vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }
 
   return { model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
 })();

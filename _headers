@@ -1,0 +1,9 @@
+# Netlify reads this file. File names never change, so browsers keep big files for a day
+# and check for a newer copy in the background after that. Pages and prices are always fresh.
+/kit/photos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/kit/three.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

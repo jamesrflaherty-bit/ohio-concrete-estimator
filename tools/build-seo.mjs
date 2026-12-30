@@ -141,12 +141,12 @@ ${costCss(cfg)}
 <main>
 ${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical installed prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator. Your price depends on size, finish, access and what has to come out first.</p>
-<a class="btn" href="./">Price your project</a></div><img src="kit/photos/model-concrete.webp" alt="A scale model of a stamped slab cut open to show the rebar, gravel and soil" width="1600" height="1120"></div>
+<a class="btn" href="./">Price your project</a></div><img src="kit/photos/model-concrete.webp" srcset="kit/photos/small/model-concrete.webp 800w, kit/photos/model-concrete.webp 1600w" sizes="(min-width: 960px) 60vw, 100vw" fetchpriority="high" alt="A scale model of a stamped slab cut open to show the rebar, gravel and soil" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by project</h2>
 ${table("New concrete, broom finish, gravel base and grading included, easy truck access.", "Project", rows.map((r) => ({ name: r.label, note: r.ex.size, est: r.est })))}
 ${cfg.pricing.minimumJob > 0 ? `<p>Our minimum job is ${esc(CE.money(cfg.pricing.minimumJob))}, so small jobs cost more per square foot.</p>` : ""}</section>
 <section class="in"><h2>Prices by finish</h2>
-${table(`${finishEx.size}, same slab with each finish.`, "Finish", finishes.map((f) => ({ name: f.label, note: f.description, est: f.est, photo: PHOTOS.has(f.key) ? `kit/photos/${f.key}.webp` : "" })))}</section>
+${table(`${finishEx.size}, same slab with each finish.`, "Finish", finishes.map((f) => ({ name: f.label, note: f.description, est: f.est, photo: PHOTOS.has(f.key) ? `kit/photos/small/${f.key}.webp` : "" })))}</section>
 <section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map((f) => `<div><h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p></div>`).join("\n")}

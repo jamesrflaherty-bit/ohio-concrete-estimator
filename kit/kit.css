@@ -124,6 +124,7 @@ html.embedded .wrap { min-height: 0; }
   .split[data-step="1"] .pane.model .cap { padding-block: 0 9px; }
 }
 @media (min-width: 960px) {
+  html:not(.embedded) .wrap { min-height: 100vh; }
   .top-in { padding-inline: 48px; min-height: 88px; }
   /* The studio runs to the top of the window, behind the phone number. */
   html:not(.embedded) body { position: relative; }

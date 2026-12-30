@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { costCss, esc, jsonLd, makeTable } from "./page.mjs";
+import { brand, costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
 const PHOTOS = new Set(["broom", "exposed_aggregate", "stamped", "colored", "stamped_colored"]);
 
@@ -137,7 +137,7 @@ ${head(`${title} | ${biz.name}`, `${main.ex.size}: ${range(main.est)}. Typical c
 ${costCss(cfg)}
 </head>
 <body>
-<header><div class="in"><a href="./">${esc(biz.name)}</a>${biz.phone ? `<a href="tel:${esc(biz.phone.replace(/[^\d+]/g, ""))}">${esc(biz.phone)}</a>` : ""}</div></header>
+<header><div class="in"><a href="./">${brand(biz)}</a>${biz.phone ? `<a href="tel:${esc(biz.phone.replace(/[^\d+]/g, ""))}">${esc(biz.phone)}</a>` : ""}</div></header>
 <main>
 ${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical installed prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator. Your price depends on size, finish, access and what has to come out first.</p>

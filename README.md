@@ -33,7 +33,7 @@ Open `config.json` in any text editor. Change the numbers, keep the punctuation.
 
 | Section | What to change |
 |---|---|
-| `business` | Name, phone, email, website, address, license line. `logoUrl` is optional; use a link to a PNG or SVG, or leave it blank to show the name. |
+| `business` | Name, phone, email, website, address, license line. `logoUrl` is optional; use a link to a PNG or SVG, or leave it blank to show the name. `logoWithName: true` shows both. The demos use one mark, recolored to each estimator by `tools/logo.py`. |
 | `branding` | `primary` (buttons and headings), `primaryDark` (hover), `accent` (highlights). Use 6-digit hex codes like `#1e3a5f`. |
 | `serviceArea.zips` | ZIP codes you serve. Requests from other ZIPs still come through, flagged as "outside service area". |
 | `lead.endpoint` | Where leads go. See **Getting leads by email** below. Empty means demo mode. |

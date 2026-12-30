@@ -2,6 +2,8 @@
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // "<" is escaped so text from config.json can never close the script tag.
 export const jsonLd = (o) => `<script type="application/ld+json">\n${JSON.stringify(o, null, 1).replace(/</g, "\\u003c")}\n</script>`;
+/** Logo and business name for the price guide header. */
+export const brand = (biz) => (biz.logoUrl ? `<img src="${esc(biz.logoUrl)}" alt="${biz.logoWithName ? "" : esc(biz.name)}">` : "") + (biz.logoUrl && !biz.logoWithName ? "" : esc(biz.name));
 export const HEX = /^#[0-9a-fA-F]{6}$/;
 export const FONT = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +38,7 @@ export const costCss = (cfg) => {
   .in { max-width: 1336px; margin: 0 auto; padding-inline: 20px; }
   header .in { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 68px; padding-block: 10px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
   header a { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; } header a + a { white-space: nowrap; } header a:hover { text-decoration: underline; }
+  header img { height: 40px; width: auto; margin-right: 11px; }
   .demo { background: var(--bg); max-width: none; margin: 0; padding: 8px 20px; font-size: 14px; line-height: 1.4; } .demo strong { font-weight: 600; }
   .top { display: grid; background: #e4e4e1; }
   .top .say { padding: 40px 20px 44px; background: var(--card); }

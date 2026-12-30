@@ -19,6 +19,7 @@
  "url": "https://example.com",
  "telephone": "(330) 555-0187",
  "email": "estimates@example.com",
+ "logo": "logo.webp",
  "address": {
   "@type": "PostalAddress",
   "addressLocality": "Wadsworth",
@@ -139,7 +140,7 @@ a { color: var(--primary); }
 header.top { background: var(--surface); color: var(--text); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: var(--bar); padding: 10px 20px; }
 .brand { display: flex; align-items: center; min-width: 0; min-height: var(--tap); color: inherit; text-decoration: none; }
-.brand img { height: 42px; width: auto; display: block; }
+.brand img { height: 42px; width: auto; display: block; } .brand img + .name { margin-left: 11px; }
 .brand .name { font-weight: 600; font-size: 17px; line-height: 1.15; letter-spacing: -.015em; }
 .hdr-cta { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: var(--tap); text-decoration: none; color: inherit; }
 .hdr-cta:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
@@ -1156,7 +1157,8 @@ var CD = (function () {
     var phone = biz.phone || "(000) 000-0000"; // placeholder when config has no phone
     document.getElementById("top").innerHTML =
       '<a class="brand" href="' + esc(biz.website || "#") + '" target="_top" rel="noopener">' +
-      (biz.logoUrl ? '<img src="' + esc(biz.logoUrl) + '" alt="' + esc(biz.name) + '">' : '<span class="name">' + esc(biz.name) + "</span>") +
+      (biz.logoUrl ? '<img src="' + esc(biz.logoUrl) + '" alt="' + (biz.logoWithName ? "" : esc(biz.name)) + '">' : "") +
+      (biz.logoUrl && !biz.logoWithName ? "" : '<span class="name">' + esc(biz.name) + "</span>") +
       "</a>" +
       '<a class="hdr-cta" href="' + esc(telHref(phone)) + '" aria-label="Call for a free on-site quote: ' + esc(phone) + '">' + ICON.phone +
       '<span class="t"><small>Free on-site quote</small><b>' + esc(phone) + "</b></span></a>";

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { FONT, HEX, costCss, esc, jsonLd, makeTable } from "./page.mjs";
+import { FONT, brand, HEX, costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
 export const TRADES = ["fence", "roof", "septic", "remodel"];
 const at = (name) => fileURLToPath(new URL("../" + name, import.meta.url));
@@ -91,7 +91,7 @@ ${types.map(([, t]) => `<li><strong>${esc(t.label)}</strong> ${esc(t.description
 ${costCss(cfg)}
 </head>
 <body>
-<header><div class="in"><a href="${esc(biz.website || "./")}">${esc(biz.name)}</a>${tel}</div></header>
+<header><div class="in"><a href="${esc(biz.website || "./")}">${brand(biz)}</a>${tel}</div></header>
 <main>
 ${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator.</p>

@@ -9,7 +9,9 @@
     "website": "https://example.com",
     "address": "Wadsworth, OH",
     "licenseLine": "Demo business for illustration only. Licensed & insured.",
-    "logoUrl": ""
+    "logoUrl": "logo.webp",
+    "_logoNote": "logoWithName: true shows the business name beside the logo. Use it for a round or square mark.",
+    "logoWithName": true
   },
 
   "branding": {

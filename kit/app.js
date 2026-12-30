@@ -95,7 +95,8 @@
     var phone = biz.phone || "(000) 000-0000"; // placeholder when config has no phone
     document.getElementById("top").innerHTML =
       '<a class="brand" href="' + esc(biz.website || "#") + '" target="_top" rel="noopener">' +
-      (biz.logoUrl ? '<img src="' + esc(biz.logoUrl) + '" alt="' + esc(biz.name) + '">' : '<span class="name">' + esc(biz.name) + "</span>") +
+      (biz.logoUrl ? '<img src="' + esc(biz.logoUrl) + '" alt="' + (biz.logoWithName ? "" : esc(biz.name)) + '">' : "") +
+      (biz.logoUrl && !biz.logoWithName ? "" : '<span class="name">' + esc(biz.name) + "</span>") +
       "</a>" +
       '<a class="hdr-cta" href="' + esc(telHref(phone)) + '" aria-label="' + esc(T.phoneLabel) + ': ' + esc(phone) + '">' + ICON.phone +
       '<span class="t"><small>' + esc(T.phoneLabel) + '</small><b>' + esc(phone) + "</b></span></a>";

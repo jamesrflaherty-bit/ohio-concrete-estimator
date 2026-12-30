@@ -8,6 +8,7 @@ import { show, opts } from "../kit/stage.js";
 import { T, ROOFS, M, finish, group, house, slab, rect, plane, seams, box } from "../kit/parts.js";
 import { concrete, fence, fenceModel, roof, septic } from "../kit/scenes.js";
 import { home, room } from "../kit/rooms.js";
+import { build } from "../kit/builds.js";
 const id = new URLSearchParams(location.search).get("id"), B = (a, b) => new T.Box3(new T.Vector3(...a), new T.Vector3(...b)), [kind, v] = id.split("-");
 opts.dpr = 2; opts.crawl = Infinity; let spec;
 if (kind === "model") {
@@ -22,7 +23,12 @@ if (kind === "model") {
   // Choices on the remodel estimator, each photographed in the same furnished room
   const o = id.split("-")[2], K = { kind: "kitchen", view: "in", l: 13, w: 12, floor: "wood", shape: "l", back: 13, left: 7, right: 0, cabinets: "semi", counters: "quartz", splash: true, fmt: String }, A = { kind: "bath", view: "in", l: 10, w: 8, floor: "tile", wet: "tub", vanity: "single", fmt: String };
   const near = (s, a, b, cam) => ({ ...s, frame: B(a, b), cam, pad: 1 });
-  spec = { type: () => o === "kitchen" ? room({ ...K, l: 15, back: 15, w: 13, island: true }) : o === "bath" ? room(A) : near(room({ kind: "basement", view: "over", l: 26, w: 20, floor: "lvp", ceiling: "drywall", fmt: String }), [-9, 0, -8], [11, 7, 5], { az: 24, el: 24, fov: 26 }),
+  const N = { view: "in", l: 40, w: 30, h: 12, doors: 2, floor: "concrete", inside: "insulated", fmt: String }, GR = { kind: "golf", where: "room", view: "in", l: 16, w: 18, h: 9.5, golf: "mid", floor: "turf", fmt: String };
+  const out = (k) => ({ ...build({ ...N, kind: k, where: k, view: "over", l: k === "barn" ? 40 : 20, w: k === "barn" ? 30 : 16, h: k === "barn" ? 12 : 9 }), pad: 1.04 });
+  spec = { use: () => near(build({ ...N, kind: "barn", where: "barn", use: o, inside: { store: "shell", shop: "insulated", hang: "finished" }[o], lift: o === "shop", floor: { store: "gravel", shop: "concrete", hang: "lvp" }[o] }), [-20, 0, -15], [o === "hang" ? 6 : 8, 10, o === "hang" ? 8 : 4], { az: 25, el: 22, fov: 24 }),
+    inside: () => near(build({ ...N, kind: "barn", where: "barn", use: "none", inside: o, floor: o === "finished" ? "lvp" : "concrete" }), [-20, 0, -15], [4, 13, 2], { az: 25, el: 16, fov: 26 }),
+    where: () => o === "room" ? build(GR) : out(o), sim: () => near(build({ ...GR, golf: o }), [-7.4, 0, -8.5], [7.4, 9, 3], { az: 16, el: 12, fov: 28 }),
+    type: () => o === "barn" || o === "addition" ? out(o) : o === "golf" ? build(GR) : o === "kitchen" ? room({ ...K, l: 15, back: 15, w: 13, island: true }) : o === "bath" ? room(A) : near(room({ kind: "basement", view: "over", l: 26, w: 20, floor: "lvp", ceiling: "drywall", fmt: String }), [-9, 0, -8], [11, 7, 5], { az: 24, el: 24, fov: 26 }),
     shape: () => near(room({ ...K, view: "over", left: o === "one" ? 0 : 7, right: o === "u" ? 7 : 0, shape: o }), [-6, .5, -6], [6, 7, 2.6], { az: 27, el: 38, fov: 20 }),
     wet: () => near(room({ ...A, l: 11, w: o === "both" ? 9 : 8, wet: o }), o === "none" ? [-5, 0, -4] : [-5.5, .2, -4.4], o === "both" ? [2, 6.8, 4] : [2.2, 7, 2.4], { az: 27, el: 18, fov: 30 }),
     cab: () => near(room({ ...K, cabinets: o }), [-1.2, 1.4, -5], [4.6, 6.6, -3.2], { az: 20, el: 9, fov: 24 }),

@@ -2,7 +2,7 @@
   "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
   "business": {
     "name": "Ben-E-Kingland Remodel (Demo)",
-    "tagline": "Kitchens, bathrooms and finished basements",
+    "tagline": "Kitchens, baths, basements, barns, shops, additions and golf simulators",
     "phone": "(330) 555-0186",
     "email": "estimates@example.com",
     "website": "https://example.com",
@@ -154,7 +154,12 @@
           "bedroom": true,
           "addBath": true
         }
-      }
+      },
+      { "label": "Pole barn", "size": "40 x 30 ft pole barn, concrete floor, two overhead doors", "answers": { "ptype": "barn", "use": "store", "length": "40", "width": "30", "barnH": "12", "inside": "shell", "base": "concrete", "doors": "2" } },
+      { "label": "Workshop", "size": "40 x 30 ft shop, insulated and heated, shop power", "answers": { "ptype": "barn", "use": "shop", "length": "40", "width": "30", "barnH": "12", "inside": "insulated", "doors": "2", "shopPower": true } },
+      { "label": "Home addition", "size": "20 x 16 ft family room addition, 9 ft ceiling", "answers": { "ptype": "addition", "length": "20", "width": "16", "ceilA": "9", "floorS": "lvp" } },
+      { "label": "Golf simulator", "size": "20 x 16 ft room you already have, screen and projector", "answers": { "ptype": "golf", "where": "room", "length": "20", "width": "16", "ceilR": "high", "sim": "mid", "floorG": "turf" } },
+      { "label": "Golf barn", "size": "30 x 24 ft insulated barn with a simulator, one overhead door", "answers": { "ptype": "golf", "where": "barn", "length": "30", "width": "24", "barnH": "12", "inside": "insulated", "doors": "1", "sim": "mid", "floorG": "turf" } }
     ],
     "compareCaption": "The same 14 x 12 ft L-shaped kitchen, new standard appliances, plumbing left where it is.",
     "compare": [
@@ -273,6 +278,18 @@
     "basement": {
       "label": "Basement finishing",
       "description": "Turn bare concrete into living space"
+    },
+    "barn": {
+      "label": "Barn or shop",
+      "description": "Pole barn for storage, a workshop or a hangout"
+    },
+    "addition": {
+      "label": "Home addition",
+      "description": "A new room built onto the house"
+    },
+    "golf": {
+      "label": "Golf simulator",
+      "description": "In a room you have, a barn or an addition"
     }
   },
   "prices": {
@@ -354,6 +371,11 @@
         "label": "Carpet",
         "description": "Softest and warmest",
         "perSqFt": 5.5
+      },
+      "turf": {
+        "label": "Putting turf",
+        "description": "Wall to wall, with a pad under it",
+        "perSqFt": 9
       }
     },
     "bath": {
@@ -388,6 +410,52 @@
       "_bedroom": "Walls, door and closet",
       "egress": 4400,
       "bar": 5600
+    },
+    "barn": {
+      "shellPerSqFt": 17,
+      "_shell": "Posts, trusses, metal roof and siding, one entry door and windows, 10 ft walls",
+      "tallerPerSqFt": 0.8,
+      "_taller": "Per square foot, for each foot of wall over 10",
+      "concretePerSqFt": 6,
+      "gravelPerSqFt": 1.6,
+      "insulatePerSqFt": 11,
+      "finishPerSqFt": 36,
+      "overheadDoor": 1900,
+      "shopPower": 3200,
+      "lift": 4300,
+      "porchPerSqFt": 15,
+      "bath": 13500
+    },
+    "addition": {
+      "shellPerSqFt": 92,
+      "_shell": "Foundation, framing, roof, siding and windows, 8 ft ceiling",
+      "tallerPerSqFt": 4,
+      "insidePerSqFt": 33,
+      "tieIn": 4200,
+      "heatCool": 4200,
+      "bath": 11500
+    },
+    "golf": {
+      "prepPerSqFt": 12,
+      "bar": 5600,
+      "packages": {
+        "_note": "Equipment and installation",
+        "basic": {
+          "label": "Starter",
+          "description": "Net, mat and launch monitor. Use your own tablet",
+          "cost": 5600
+        },
+        "mid": {
+          "label": "Full screen",
+          "description": "Impact screen, projector, mat and launch monitor",
+          "cost": 13500
+        },
+        "premium": {
+          "label": "Premium",
+          "description": "Wide screen, padded sides, computer and pro launch monitor",
+          "cost": 31000
+        }
+      }
     },
     "leadSafe": 700
   }

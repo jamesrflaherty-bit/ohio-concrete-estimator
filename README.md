@@ -13,6 +13,7 @@ cost.html            price guide for search engines and AI assistants (generated
 kit/                 shared look and drawing code. build-seo.mjs copies it into index.html
 kit/stage.js, scenes.js, parts.js, three.js   the 3D scale models (loaded after the page; optional)
 kit/rooms.js         the furnished rooms, loaded only by the remodel estimator
+kit/builds.js        barns, shops, additions and golf rooms, loaded only when one is picked
 kit/photos/          option photos and the large pictures, rendered from the same models by tools/photos.html
 kit/photos/small/    phone-size copies of the same pictures
 tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
@@ -171,7 +172,7 @@ Each folder is a full estimator with its own `config.json` (prices, colors, ZIPs
 | `fence/` | Their yard from above with each side measured, then the fence to scale | `prices.styles.*.perFoot` by height, gates, slope, removal |
 | `roof/` | Their house at its real size, pitch and stories, then the roof layers | `prices.materials.*.perSquare`, tear-off, ice barrier, decking |
 | `septic/` | Their system cut open: tank, sludge, buried lids, field | `prices.pump` by tank size, digging, hose, inspection, riser |
-| `remodel/` | A house to pick a room from, then their kitchen, bathroom or basement, furnished. Tapping cabinets, counters or the floor changes them | `prices.kitchen`, `bath`, `basement`, `cabinets.*.perFoot`, `counters.*.perSqFt`, `floors.*.perSqFt` |
+| `remodel/` | A house to pick a room from, then their kitchen, bathroom or basement, furnished. Also barns and shops, additions and golf simulators. Tapping cabinets, counters or the floor changes them | `prices.kitchen`, `bath`, `basement`, `barn`, `addition`, `golf`, `cabinets.*.perFoot`, `counters.*.perSqFt`, `floors.*.perSqFt` |
 
 `lead`, `serviceArea`, `branding` and `pricing` work the same as the concrete estimator. Leave `lead.endpoint` and `lead.hubEndpoint` empty for demo mode. After changing a config, `trade.js` or anything in `kit/`, run both:
 

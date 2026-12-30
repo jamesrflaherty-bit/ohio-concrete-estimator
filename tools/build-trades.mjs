@@ -122,7 +122,7 @@ export function buildOverview() {
     ["fence", "fence/", "Measure the yard side by side. See the fence at full height with its gates and posts."],
     ["roof", "roof/", "Enter the size of the house. See its real pitch, then every layer that goes on."],
     ["septic", "septic/", "See the tank, the sludge and the buried lids before the truck shows up."],
-    ["remodel", "remodel/", "Tap a room in the house. Pick the cabinets, tile and floor, and watch the room change."],
+    ["remodel", "remodel/", "Kitchens, baths, basements, barns, shops, additions and golf simulators. Watch the space change as you pick."],
   ].map(([id, href, text]) => ({ id, href, text, name: id[0].toUpperCase() + id.slice(1) }));
   return `<!doctype html>
 <html lang="en">

@@ -114,10 +114,38 @@ test("remodel: bathrooms and basements worked out by hand", () => {
   assert.equal(a({ ptype: "bath", measure: "area", sqft: "60" }).sqft, "60");
 });
 
+test("remodel: barns, additions and golf simulators worked out by hand", () => {
+  const { KE, T, cfg, a, est } = setup("remodel"), M = 1.12 * 1.15 * 1.08, B = { ptype: "barn", length: "40", width: "30", barnH: "10", doors: "2" };
+  near(est(B).total, (1200 * (17 + 6) + 2 * 1900) * M);
+  near(est({ ...B, base: "gravel" }).total, (1200 * (17 + 1.6) + 2 * 1900) * M);
+  near(est({ ...B, barnH: "14" }).total - est(B).total, 1200 * 4 * .8 * M);
+  near(est({ ...B, inside: "insulated", base: "gravel", shopPower: true, lift: true }).total, (1200 * (17 + 6 + 11) + 3800 + 3200 + 4300) * M, "insulated means concrete");
+  near(est({ ...B, inside: "finished", porch: true, addBath: true }).total, (1200 * (17 + 6 + 36 + 8) + 3800 + 40 * 8 * 15 + 13500) * M);
+  const A = { ptype: "addition", length: "20", width: "16", older: "no" };
+  near(est(A).total, (320 * (92 + 4 + 33 + 8) + 4200 + 4200) * M);
+  near(est({ ...A, golf: true, simAdd: "premium" }).total - est(A).total, 31000 * M);
+  const G = { ptype: "golf", length: "20", width: "16", older: "no", ceilR: "high" };
+  near(est(G).total, (320 * (12 + 9) + 13500) * M);
+  // The same barn and addition prices, whichever way they get there
+  near(est({ ...G, where: "barn", barnH: "10", doors: "1", inside: "insulated" }).total, (320 * (17 + 6 + 11 + 9) + 1900 + 13500) * M);
+  near(est({ ...G, where: "addition", ceilA: "9" }).total, (320 * (92 + 4 + 33 + 9) + 8400 + 13500) * M);
+  // A simulator needs heat and headroom, and a barn has no old paint
+  assert.equal(a({ ...G, where: "barn", inside: "shell" }).inside, "insulated"); assert.equal(a({ ...G, where: "addition", ceilA: "8" }).ceilA, "9");
+  near(line(est({ ...B, older: "yes" }), "lead"), 0); assert.ok(line(est({ ...A, older: "yes" }), "lead") > 0);
+  assert.ok(est({ ...G, ceilR: "low" }).notes.some((n) => /can't swing a driver/.test(n))); assert.ok(!est(G).notes.some((n) => /ceiling|driver/.test(n)));
+  assert.ok(est({ ptype: "basement", length: "30", width: "24", golf: true }).notes.some((n) => /many basements are lower/.test(n)));
+  // Leftovers from another project never reach the price
+  near(est({ ...G, lift: true, porch: true, golf: true, addBath: true, shopPower: true, moving: "moves" }).total, est(G).total);
+  near(est({ ptype: "kitchen", length: "14", width: "12", golf: true, where: "barn" }).total, est({ ptype: "kitchen", length: "14", width: "12" }).total);
+  // The model turns a narrow room so you hit down its length
+  assert.equal(JSON.stringify([T.model(cfg, a(G), 1).d.l, T.model(cfg, a(G), 1).d.w, T.model(cfg, a(G), 1).from]), '[16,20,"builds"]');
+  assert.ok(KE.answers(T, cfg, a({ ...B, golf: true })).some((r) => r[0] === "Which simulator?"));
+});
+
 test("remodel: tapping the picture picks a room, then steps through real choices", () => {
   const { KE, T, cfg, a } = setup("remodel");
   assert.equal(JSON.stringify(T.pick(cfg, a({}), "bath")), '["ptype","bath"]');
-  for (const [ptype, keys] of [["kitchen", ["cabinets", "counters", "floor"]], ["bath", ["wet", "vanity", "floor"]], ["basement", ["floor"]]]) for (const k of keys) {
+  for (const [ptype, keys] of [["kitchen", ["cabinets", "counters", "floor"]], ["bath", ["wet", "vanity", "floor"]], ["basement", ["floor"]], ["golf", ["sim", "floor"]], ["barn", ["doors", "floor"]]]) for (const k of keys) {
     const x = a({ ptype }), seen = new Set();
     for (let i = 0; i < 4; i++) { const [id, v] = T.pick(cfg, x, k); x[id] = v; seen.add(v); assert.equal(JSON.stringify(KE.settle(T, cfg, { ...x })[id]), JSON.stringify(v)); }
     assert.ok(seen.size >= 2, ptype + " " + k);

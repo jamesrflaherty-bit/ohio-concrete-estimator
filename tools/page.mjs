@@ -24,6 +24,11 @@ ${list.map((r) => `<tr><th scope="row"${r.photo ? ' class="pic"' : ""}>${r.photo
 };
 
 
+/** The first example again, from three kinds of company (pricing.tiers). */
+export const tierSection = (cfg, table, tierList, est, size) => { const list = tierList(cfg, est), t = cfg.pricing.tiers; return list.length ? `<section class="in"><h2>${esc(t.heading)}</h2>
+${table(`${size}, from three kinds of company.`, "Company", list.map((x) => ({ name: x.name, note: x.note, est: x })))}
+${t.fine ? `<p>${esc(t.fine)}</p>` : ""}</section>\n` : ""; };
+
 export const costCss = (cfg) => {
   const color = (k, d) => (HEX.test(cfg.branding?.[k] || "") ? cfg.branding[k] : d);
   return `<style>

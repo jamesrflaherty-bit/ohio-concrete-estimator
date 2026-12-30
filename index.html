@@ -376,6 +376,13 @@ input[aria-invalid=true] { border-color: var(--danger); border-width: 2px; }
 .cta-box :focus-visible { outline-color: var(--accent); }
 .cta-box .err { color: #ffb4a8; }
 .cta-box .stack > .confirm { flex: 1 1 100%; }
+.tiers { margin: 0 0 34px; } .tiers ul { list-style: none; margin: 0; padding: 0; }
+.tiers li { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; align-items: start; padding: 14px 0 17px; border-top: 1px solid var(--line); }
+.tiers li b { display: block; font-weight: 560; } .tiers small { display: block; font-size: 14.5px; line-height: 1.4; color: var(--muted); margin-top: 1px; }
+.tiers strong { font-weight: 560; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tiers li > i { grid-column: 1 / -1; position: relative; height: 8px; background: var(--bg); } .tiers li > i i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--primary) 45%, var(--bg)); } .tiers .same > i i { background: var(--primary); }
+.tiers p { font-size: 14.5px; color: var(--muted); margin: 0; }
+@media (max-width: 420px) { .tiers li { grid-template-columns: 1fr; gap: 7px; } }
 .factors { margin-bottom: 30px; }
 .factors ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .factors li { display: flex; gap: 13px; }
@@ -809,6 +816,18 @@ var DW = (function () {
   function person(x, y, s) {
     return '<g transform="translate(' + f(x) + " " + f(y) + ") scale(" + f(s * 5.75 / 100 * 1000) / 1000 + ')" fill="#2b2f33"><circle cx="0" cy="-92" r="7.6"/><path d="M-6-82H6q8 0 9 9l2 27q0 3.500-3 3.500t-3.400-3.200L9-66V0H1.500V-40h-3V0H-9V-66l-1.600 20.300Q-11-42.500-14-42.500t-3-3.500l2-27q1-9 9-9z"/></g>';
   }
+  /** The same estimate from three kinds of company: pricing.tiers in config.json. Empty when there are none. */
+  function tierList(cfg, e) {
+    var P = cfg.pricing || {}, t = P.tiers || {}, step = (P.range || {}).roundTo || 50, r = function (v) { return Math.round(v / step) * step; };
+    return (Array.isArray(t.list) ? t.list : []).filter(function (x) { return x && x.name && x.factor > 0; }).map(function (x) { return { name: String(x.name), note: String(x.description || ""), low: r(e.low * x.factor), high: r(e.high * x.factor), same: x.factor === 1 }; });
+  }
+  function tiers(cfg, e, money) {
+    var list = tierList(cfg, e), t = (cfg.pricing || {}).tiers || {}; if (!list.length) return "";
+    var lo = Math.min.apply(null, list.map(function (x) { return x.low; })), hi = Math.max.apply(null, list.map(function (x) { return x.high; })), at = function (v) { return f((v - lo) / (hi - lo || 1) * 100); };
+    return '<div class="tiers"><h3>' + txt(t.heading || "Who you hire changes the price") + "</h3><ul>" + list.map(function (x) {
+      return '<li' + (x.same ? ' class="same"' : "") + "><span><b>" + txt(x.name) + "</b><small>" + txt(x.note) + (x.same ? " Same as your estimate above." : "") + "</small></span><strong>" + money(x.low) + " \u2013 " + money(x.high) + '</strong><i aria-hidden="true"><i style="left:' + at(x.low) + "%;width:" + f(at(x.high) - at(x.low)) + '%"></i></i></li>';
+    }).join("") + "</ul>" + (t.fine ? "<p>" + txt(t.fine) + "</p>" : "") + "</div>";
+  }
   // ---------- scale models ----------
   // The 3D files load after the page is usable. If they can't load or run, the flat drawing simply stays.
   var src = typeof document !== "undefined" && document.currentScript && document.currentScript.src, base = src ? src.replace(/[^\/]*$/, "") : "kit/";
@@ -847,7 +866,7 @@ var DW = (function () {
   /** A small photo of the material, with the drawn swatch underneath in case it can't load. */
   function photo(id, drawn) { return drawn + '<img src="' + base + "photos/" + id + '.webp" srcset="' + base + "photos/small/" + id + ".webp 480w, " + base + "photos/" + id + '.webp 800w" sizes="(min-width: 960px) 300px, 46vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }
 
-  return { model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
+  return { tiers: tiers, tierList: tierList, model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
 })();
 /* KIT-DRAW:END */
 </script>
@@ -1415,6 +1434,7 @@ var CD = (function () {
     h += '<a class="btn btn-ghost" href="' + esc(telHref(biz.phone)) + '">' + ICON.phone + "Call " + esc(biz.phone) + "</a></div></div>";
 
     // What affects your price
+    h += DW.tiers(cfg, e, CE.money);
     h += '<div class="factors"><h3>What affects your price</h3><ul>' +
       "<li>" + ICON.layers + "<span><b>Ground and base.</b> Soft soil, slopes or drainage problems can mean more gravel and grading.</span></li>" +
       "<li>" + ICON.truck + "<span><b>Access.</b> If a truck can't reach the pour, we pump or wheel the concrete in.</span></li>" +

@@ -245,6 +245,16 @@
     "profitPct": 15,
     "contingencyPct": 8,
     "minimumJob": 4500,
+    "tiers": {
+      "_note": "Optional. Shows what the same job might cost from three kinds of company. factor multiplies the estimate: 1 is this estimate. PLACEHOLDER rules of thumb from typical overhead. Delete this block to hide it.",
+      "heading": "Who you hire changes the price",
+      "fine": "A rough guide, based on how much overhead each kind of company usually carries. Any one company can be higher or lower.",
+      "list": [
+        { "name": "Local crew", "description": "The owner is on the job. Lowest overhead.", "factor": 0.85 },
+        { "name": "Mid-size company", "description": "Several crews and an office.", "factor": 1 },
+        { "name": "Big company", "description": "Sales team, showroom or national brand.", "factor": 1.15 }
+      ]
+    },
     "range": {
       "lowPct": 12,
       "highPct": 18,
@@ -368,7 +378,7 @@
       }
     },
     "basement": {
-      "framePerSqFt": 33,
+      "framePerSqFt": 22,
       "_frame": "Framing, insulation, drywall, paint, outlets and lighting",
       "drywallCeilingPerSqFt": 5.5,
       "dropCeilingPerSqFt": 6.5,

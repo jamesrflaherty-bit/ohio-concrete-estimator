@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { FONT, brand, HEX, costCss, esc, jsonLd, makeTable } from "./page.mjs";
+import { tierSection, FONT, brand, HEX, costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
 export const TRADES = ["fence", "roof", "septic", "remodel"];
 const at = (name) => fileURLToPath(new URL("../" + name, import.meta.url));
@@ -23,7 +23,7 @@ export function load(id) {
 }
 
 export function build(id, cfg = load(id).cfg) {
-  const { KE, TRADE: T } = load(id);
+  const { KE, TRADE: T, DW } = load(id);
   const problems = KE.validateConfig(T, cfg);
   if (problems.length) throw new Error(`${id}/config.json has problems:\n- ${problems.join("\n- ")}`);
   const seo = cfg.seo, biz = cfg.business, area = seo.areaName;
@@ -101,7 +101,7 @@ ${table("Each range covers the job as described.", "Job", seo.examples.map((x) =
 <p>Our minimum job is ${esc(KE.money(cfg.pricing.minimumJob))}.</p></section>
 <section class="in"><h2>${esc(T.seo.byStyle.title)}</h2>
 ${table(seo.compareCaption, T.seo.byStyle.col, seo.compare.map((x) => ({ name: x.label, note: x.note, est: price(x.answers), photo: id === "roof" ? `../kit/photos/small/roof-${x.answers.material}.webp` : id === "remodel" ? `../kit/photos/small/room-cab-${x.answers.cabinets}.webp` : "" })))}</section>
-<section class="in"><h2>Common questions</h2>
+${tierSection(cfg, table, DW.tierList, price(seo.examples[0].answers), seo.examples[0].size)}<section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map(([q, a]) => `<div><h3>${esc(q)}</h3>\n<p>${esc(a)}</p></div>`).join("\n")}
 </div></section>

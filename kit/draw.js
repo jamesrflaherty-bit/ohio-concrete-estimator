@@ -82,6 +82,18 @@ var DW = (function () {
   function person(x, y, s) {
     return '<g transform="translate(' + f(x) + " " + f(y) + ") scale(" + f(s * 5.75 / 100 * 1000) / 1000 + ')" fill="#2b2f33"><circle cx="0" cy="-92" r="7.6"/><path d="M-6-82H6q8 0 9 9l2 27q0 3.500-3 3.500t-3.400-3.200L9-66V0H1.500V-40h-3V0H-9V-66l-1.600 20.300Q-11-42.500-14-42.500t-3-3.500l2-27q1-9 9-9z"/></g>';
   }
+  /** The same estimate from three kinds of company: pricing.tiers in config.json. Empty when there are none. */
+  function tierList(cfg, e) {
+    var P = cfg.pricing || {}, t = P.tiers || {}, step = (P.range || {}).roundTo || 50, r = function (v) { return Math.round(v / step) * step; };
+    return (Array.isArray(t.list) ? t.list : []).filter(function (x) { return x && x.name && x.factor > 0; }).map(function (x) { return { name: String(x.name), note: String(x.description || ""), low: r(e.low * x.factor), high: r(e.high * x.factor), same: x.factor === 1 }; });
+  }
+  function tiers(cfg, e, money) {
+    var list = tierList(cfg, e), t = (cfg.pricing || {}).tiers || {}; if (!list.length) return "";
+    var lo = Math.min.apply(null, list.map(function (x) { return x.low; })), hi = Math.max.apply(null, list.map(function (x) { return x.high; })), at = function (v) { return f((v - lo) / (hi - lo || 1) * 100); };
+    return '<div class="tiers"><h3>' + txt(t.heading || "Who you hire changes the price") + "</h3><ul>" + list.map(function (x) {
+      return '<li' + (x.same ? ' class="same"' : "") + "><span><b>" + txt(x.name) + "</b><small>" + txt(x.note) + (x.same ? " Same as your estimate above." : "") + "</small></span><strong>" + money(x.low) + " \u2013 " + money(x.high) + '</strong><i aria-hidden="true"><i style="left:' + at(x.low) + "%;width:" + f(at(x.high) - at(x.low)) + '%"></i></i></li>';
+    }).join("") + "</ul>" + (t.fine ? "<p>" + txt(t.fine) + "</p>" : "") + "</div>";
+  }
   // ---------- scale models ----------
   // The 3D files load after the page is usable. If they can't load or run, the flat drawing simply stays.
   var src = typeof document !== "undefined" && document.currentScript && document.currentScript.src, base = src ? src.replace(/[^\/]*$/, "") : "kit/";
@@ -120,5 +132,5 @@ var DW = (function () {
   /** A small photo of the material, with the drawn swatch underneath in case it can't load. */
   function photo(id, drawn) { return drawn + '<img src="' + base + "photos/" + id + '.webp" srcset="' + base + "photos/small/" + id + ".webp 480w, " + base + "photos/" + id + '.webp 800w" sizes="(min-width: 960px) 300px, 46vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }
 
-  return { model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
+  return { tiers: tiers, tierList: tierList, model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
 })();

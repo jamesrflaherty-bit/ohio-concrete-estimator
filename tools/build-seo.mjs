@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { brand, costCss, esc, jsonLd, makeTable } from "./page.mjs";
+import { brand, tierSection, costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
 const PHOTOS = new Set(["broom", "exposed_aggregate", "stamped", "colored", "stamped_colored"]);
 
@@ -120,7 +120,7 @@ ${seo.costGuide === false ? "" : `<p><a href="cost.html">See typical concrete pr
   };
   const index = inline(inline(swap(swap(html, "SEO", indexHead), "ABOUT", about), "KIT-CSS", "kit/kit.css"), "KIT-DRAW", "kit/draw.js");
 
-  const table = makeTable(CE.money);
+  const table = makeTable(CE.money), tierList = vm.runInNewContext(readFileSync(at("kit/draw.js"), "utf8") + "\nDW.tierList");
 
   const title = `Concrete prices in ${area}`;
   const cost = `<!doctype html>
@@ -147,7 +147,7 @@ ${table("New concrete, broom finish, gravel base and grading included, easy truc
 ${cfg.pricing.minimumJob > 0 ? `<p>Our minimum job is ${esc(CE.money(cfg.pricing.minimumJob))}, so small jobs cost more per square foot.</p>` : ""}</section>
 <section class="in"><h2>Prices by finish</h2>
 ${table(`${finishEx.size}, same slab with each finish.`, "Finish", finishes.map((f) => ({ name: f.label, note: f.description, est: f.est, photo: PHOTOS.has(f.key) ? `kit/photos/small/${f.key}.webp` : "" })))}</section>
-<section class="in"><h2>Common questions</h2>
+${tierSection(cfg, table, tierList, main.est, main.ex.size)}<section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map((f) => `<div><h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p></div>`).join("\n")}
 </div></section>

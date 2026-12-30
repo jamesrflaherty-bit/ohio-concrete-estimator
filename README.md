@@ -160,6 +160,8 @@ If a host can't serve two files, paste the contents of `config.json` into the `<
 
 ---
 
+`pricing.tiers` is optional. It shows the same job from a local crew, a mid-size company and a big company, by multiplying the estimate. The numbers are rules of thumb, so set them yourself or delete the block to hide it.
+
 ## Fence, roof, septic and remodel estimators
 
 Each folder is a full estimator with its own `config.json` (prices, colors, ZIPs, lead settings) and `trade.js` (questions, price rules, drawings). They share `kit/`, so **upload the trade's folder and `kit/` side by side**.

@@ -105,7 +105,7 @@ test("remodel: bathrooms and basements worked out by hand", () => {
   const { a, est } = setup("remodel"), M = 1.12 * 1.15 * 1.08;
   near(est({ ptype: "bath", length: "8", width: "5" }).total, (40 * (26 + 52 + 17) + 4100 + 1250 + 560 + 1900) * M);
   const b = { ptype: "basement", length: "30", width: "24" };
-  near(est(b).total, 720 * (33 + 5.5 + 8) * M);
+  near(est(b).total, 720 * (22 + 5.5 + 8) * M);
   near(est({ ...b, bedroom: true, addBath: true }).total - est(b).total, (11500 + 2600 + 4400) * M);
   assert.ok(est({ ...b, bedroom: true }).notes.some((n) => /escape window/.test(n)));
   // Answers left over from another room never reach the price or the lead
@@ -201,6 +201,21 @@ for (const id of TRADES) {
     assert.ok(!(out.index + out.cost).includes("<img src=x"));
   });
 }
+
+test("the three company sizes come from config, straddle the estimate, and can be turned off", () => {
+  for (const id of TRADES) {
+    const { DW, KE, cfg } = load(id), e = { low: 1000, high: 2000 };
+    const [a, b, c] = DW.tierList(cfg, e);
+    assert.deepEqual([b.low, b.high, b.same], [1000, 2000, true]);
+    assert.ok(a.high < b.high && c.high > b.high);
+    assert.match(DW.tiers(cfg, e, KE.money), /\$1,000 – \$2,000/);
+    const off = structuredClone(cfg); delete off.pricing.tiers;
+    assert.equal(DW.tiers(off, e, KE.money), "");
+    assert.ok(!build(id, off).cost.includes(cfg.pricing.tiers.heading) && build(id).cost.includes(cfg.pricing.tiers.heading));
+    const evil = structuredClone(cfg); evil.pricing.tiers.list[0].name = "<img src=x>";
+    assert.ok(!(DW.tiers(evil, e, KE.money) + build(id, evil).cost).includes("<img src=x"));
+  }
+});
 
 test("every trade config says its prices are placeholders", () => {
   for (const id of TRADES) assert.match(JSON.stringify(load(id).cfg._README), /PLACEHOLDER PRICES/);

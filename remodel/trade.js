@@ -52,7 +52,7 @@ var TRADE = (function () {
 
   function draw(cfg, a) {
     var t = cfg.projectTypes[a.ptype], P = cfg.prices, sq = area(a);
-    if (!t) return { svg: plan(cfg, { ptype: "kitchen", shape: "l", counters: "quartz", floorK: "lvp", cabinets: "semi" }), title: "Your home", text: "Tap a room in the house, or pick one from the list." };
+    if (!t) return { svg: plan(cfg, { ptype: "kitchen", shape: "l", counters: "quartz", floorK: "lvp", cabinets: "semi" }), title: "Your home", text: "Pick a room and it opens up here." };
     var on = extras(a).filter(function (o) { return a[o.value]; }).length, bits = [];
     if (kitchen(a)) bits.push(P.cabinets[a.cabinets].label.toLowerCase() === "paint what i have" ? "painted cabinets" : P.cabinets[a.cabinets].label.toLowerCase() + " cabinets", P.counters[a.counters].label.toLowerCase() + " counters");
     if (bath(a)) bits.push(WET[a.wet][0].toLowerCase(), a.vanity + " vanity");

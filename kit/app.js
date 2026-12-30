@@ -295,6 +295,7 @@
     }
     h += '<a class="btn btn-ghost" href="' + esc(telHref(biz.phone)) + '">' + ICON.phone + "Call " + esc(biz.phone) + "</a></div></div>";
 
+    h += DW.tiers(cfg, e, KE.money);
     h += '<div class="factors"><h3>What affects your price</h3><ul>' + T.factors.map(function (f) { return "<li>" + ICON.info + "<span><b>" + esc(f[0]) + ".</b> " + esc(f[1]) + "</span></li>"; }).join("") + "</ul></div>";
     h += '<details class="breakdown" open><summary>How we got this range</summary><table class="lines"><tbody>';
     e.lines.forEach(function (l) { h += "<tr><td>" + esc(l.label) + (l.detail ? '<span class="detail">' + esc(l.detail) + "</span>" : "") + "</td><td>" + (l.amount > 0.5 ? "≈ " + KE.money(l.amount) : "Included") + "</td></tr>"; });

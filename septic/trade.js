@@ -52,6 +52,13 @@ var TRADE = (function () {
     return { svg: yard(cfg, a, step), title: t.label, text: GAL[gallons(a)] + " tank. " + s + ". Sludge shown is a typical guess." };
   }
 
+  /** The same system as a scale model. See kit/scenes.js. */
+  function model(cfg, a, step) {
+    var g = gallons(a) || "1000", dig = digs(a);
+    return { fn: "septic", d: { gal: +g, picked: !!a.ptype, gname: GAL[g] + (a.tank === "unsure" ? "?" : ""), sludge: FILL[a.last] == null ? .24 : FILL[a.last], deep: dig ? { shallow: .8, mid: 1.7, deep: 2.9 }[a.depth] : .5, riser: !!(a.riser && dig), lost: a.lids === "lost",
+      depthName: step === 1 && dig && !a.riser ? { shallow: "Under 1 ft", mid: "1 to 2 ft", deep: "Over 2 ft" }[a.depth] : "", mound: a.system === "mound", aeration: a.system === "aeration" } };
+  }
+
   function price(cfg, a) {
     var P = cfg.prices, g = gallons(a), items = [];
     if (pumps(a)) items.push({ key: "pump", label: "Pump out the tank", cost: P.pump[g], detail: GAL[g] + ", including disposal" });
@@ -99,7 +106,7 @@ var TRADE = (function () {
         { id: "addons", type: "checks", label: "Add-ons", hint: "Optional", options: function (cfg, a) { return [digs(a) ? { value: "riser", label: "Add a riser", desc: "Brings the lid up to ground level so nobody has to dig again" } : null, { value: "filter", label: "Clean the outlet filter", desc: "Keeps solids out of the field" }].filter(Boolean); } }
       ] }
     ],
-    price: price, draw: draw,
+    price: price, draw: draw, model: model,
     cta: { title: "Ready to get on the schedule?", text: "We'll call to confirm the price and pick a day.", button: "Request a visit" },
     factors: [["Tank size", "A bigger tank takes longer and costs more to dump."], ["Buried lids", "Digging is often the biggest extra. A riser ends it."], ["Distance", "Long hose runs take more setup."], ["How long it's been", "Packed sludge can take extra time to break up."]],
     disclaimer: "Prices are based on what you entered and typical conditions in our area. The driver confirms tank size, depth and access on site before starting. Repairs aren't included.",

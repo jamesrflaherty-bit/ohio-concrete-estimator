@@ -120,7 +120,13 @@
       var el = document.getElementById(focusId);
       if (el) { el.focus(); if (el.setSelectionRange && el.type === "text") { try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
     }
+    models();
     requestAnimationFrame(function () { notifyParent(); });
+  }
+  function models() {
+    if (!T.model) return;
+    DW.model("pane", $app.querySelector(".pane"), T.model(cfg, state.a, state.step));
+    if (state.a.ptype) DW.model("inline", document.getElementById("inline-draw"), T.model(cfg, state.a, state.step));
   }
   function pane() {
     var d = T.draw(cfg, state.a, state.step);
@@ -132,6 +138,7 @@
     var p = $app.querySelector(".pane"), i = document.getElementById("inline-draw");
     if (p) p.innerHTML = pane();
     if (i) i.innerHTML = inlineDraw();
+    models();
   }
 
   function hero() {

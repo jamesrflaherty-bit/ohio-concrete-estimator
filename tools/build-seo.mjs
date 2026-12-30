@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { costCss, esc, jsonLd, makeTable } from "./page.mjs";
 
+const PHOTOS = new Set(["broom", "exposed_aggregate", "stamped", "colored", "stamped_colored"]);
+
 const at = (name) => fileURLToPath(new URL("../" + name, import.meta.url));
 // Fixed summer date so the winter surcharge doesn't change the output from month to month.
 const SUMMER = new Date("2027-07-15T12:00:00");
@@ -62,7 +64,7 @@ export function build(html, cfg) {
       `For the same driveway, including removal and haul-off: ${from("asphalt")} if the old one is asphalt, or ${from("concrete")} if it is concrete.`);
   }
   const finishEx = find("patio") || main.ex;
-  const finishes = CE.entries(cfg.finishes).map(([k, f]) => ({ label: f.label, description: f.description, est: price(finishEx, { finish: k }) }));
+  const finishes = CE.entries(cfg.finishes).map(([k, f]) => ({ key: k, label: f.label, description: f.description, est: price(finishEx, { finish: k }) }));
   if (cfg.finishes.stamped) {
     add("How much more is stamped concrete?",
       `${finishEx.size}: ${range(price(finishEx))} with a broom finish, or ${range(price(finishEx, { finish: "stamped" }))} stamped.`);
@@ -131,20 +133,20 @@ ${head(`${title} | ${biz.name}`, `${main.ex.size}: ${range(main.est)}. Typical c
     { "@context": "https://schema.org", "@graph": [business, { "@type": "FAQPage", "@id": costUrl + "#faq", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] })}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap" rel="stylesheet">
 ${costCss(cfg)}
 </head>
 <body>
 <header><div class="in"><a href="./">${esc(biz.name)}</a>${biz.phone ? `<a href="tel:${esc(biz.phone.replace(/[^\d+]/g, ""))}">${esc(biz.phone)}</a>` : ""}</div></header>
 <main>
-${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="in top"><h1>${esc(title)}</h1>
+${seo.indexable ? "" : '<p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>\n'}<div class="top"><div class="say"><h1>${esc(title)}</h1>
 <p>Typical installed prices${seo.pricesAsOf ? ` as of ${esc(seo.pricesAsOf)}` : ""}, from the same price list as our estimator. Your price depends on size, finish, access and what has to come out first.</p>
-<a class="btn" href="./">Price your project</a></div>
+<a class="btn" href="./">Price your project</a></div><img src="kit/photos/model-concrete.webp" alt="A scale model of a stamped slab cut open to show the rebar, gravel and soil" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by project</h2>
 ${table("New concrete, broom finish, gravel base and grading included, easy truck access.", "Project", rows.map((r) => ({ name: r.label, note: r.ex.size, est: r.est })))}
 ${cfg.pricing.minimumJob > 0 ? `<p>Our minimum job is ${esc(CE.money(cfg.pricing.minimumJob))}, so small jobs cost more per square foot.</p>` : ""}</section>
 <section class="in"><h2>Prices by finish</h2>
-${table(`${finishEx.size}, same slab with each finish.`, "Finish", finishes.map((f) => ({ name: f.label, note: f.description, est: f.est })))}</section>
+${table(`${finishEx.size}, same slab with each finish.`, "Finish", finishes.map((f) => ({ name: f.label, note: f.description, est: f.est, photo: PHOTOS.has(f.key) ? `kit/photos/${f.key}.webp` : "" })))}</section>
 <section class="in"><h2>Common questions</h2>
 <div class="faq">
 ${faq.map((f) => `<div><h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p></div>`).join("\n")}

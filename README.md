@@ -11,6 +11,8 @@ index.html           the estimator (HTML, CSS and JS in one file)
 config.json          business info, colors, service ZIPs, and every price
 cost.html            price guide for search engines and AI assistants (generated, don't edit)
 kit/                 shared look and drawing code. build-seo.mjs copies it into index.html
+kit/stage.js, scenes.js, parts.js, three.js   the 3D scale models (loaded after the page; optional)
+kit/photos/          option photos and the large pictures, rendered from the same models by tools/photos.html
 tools/build-seo.mjs  writes cost.html and the search details in index.html from config.json
 fence/ roof/ septic/ the other estimators, each with its own config.json
 tools.html           one page showing all four, for sales calls (generated)
@@ -180,3 +182,11 @@ When embedded, the header and headline are left out, since the host page has its
 - Walk through a replacement driveway with stamped + colored concrete and pump access. It shows off the line items.
 - Show the demo email at the bottom of the results: "this is what lands in your inbox, with the lead already qualified."
 - Then ask for their real numbers.
+
+## Scale models
+
+Next to the questions, customers see a 3D model of their own job. It loads after the page is ready to use (about 160 KB compressed, once). If a browser can't show 3D, is saving data, or the files are missing, the flat drawing shows instead and nothing else changes.
+
+- Upload the whole `kit/` folder next to `index.html`. Without it the concrete estimator still works, with flat drawings.
+- `kit/three.js` is a trimmed copy of three.js 0.180 (MIT license).
+- The models are pictures only. They never affect a price or a lead.

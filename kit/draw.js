@@ -1,5 +1,5 @@
 /* Shared drawing pieces for the estimators: materials, dimension lines, things for scale.
-   Every function returns SVG text. No DOM, no dependencies. */
+   The flat drawings are SVG text. DW.model() lays a 3D scale model over one when the browser can show it. */
 var DW = (function () {
   "use strict";
   // Repeatable "random" numbers, so textures don't change between redraws.
@@ -42,7 +42,7 @@ var DW = (function () {
   function svg(body, w, h, y) {
     return '<svg class="dw" viewBox="0 ' + (y || 0) + " " + (w || 600) + " " + (h || 480) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
-  function swatch(id) { return '<svg viewBox="0 0 82 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="82" height="76" fill="url(#m-' + id + ')"/></svg>'; }
+  function swatch(id) { return photo(id, '<svg viewBox="0 0 82 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="82" height="76" fill="url(#m-' + id + ')"/></svg>'); }
 
   /** Text with a pale edge, so it reads on any material. */
   function label(x, y, s, o) {
@@ -82,5 +82,43 @@ var DW = (function () {
   function person(x, y, s) {
     return '<g transform="translate(' + f(x) + " " + f(y) + ") scale(" + f(s * 5.75 / 100 * 1000) / 1000 + ')" fill="#2b2f33"><circle cx="0" cy="-92" r="7.6"/><path d="M-6-82H6q8 0 9 9l2 27q0 3.500-3 3.500t-3.400-3.200L9-66V0H1.500V-40h-3V0H-9V-66l-1.600 20.300Q-11-42.500-14-42.500t-3-3.500l2-27q1-9 9-9z"/></g>';
   }
-  return { f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
+  // ---------- scale models ----------
+  // The 3D files load after the page is usable. If they can't load or run, the flat drawing simply stays.
+  var src = typeof document !== "undefined" && document.currentScript && document.currentScript.src, base = src ? src.replace(/[^\/]*$/, "") : "kit/";
+  var able = null, loading = null, spots = {}, asked = {};
+  function can() {
+    if (able !== null) return able;
+    try {
+      var c = document.createElement("canvas"), net = navigator.connection || {};
+      able = location.protocol !== "file:" && !net.saveData && !!window.ResizeObserver && !!c.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    } catch (e) { able = false; }
+    if (able) window.addEventListener("model-off", flat);
+    return able;
+  }
+  function flat() { able = false; [].forEach.call(document.querySelectorAll(".model"), function (h) { h.classList.remove("model"); }); }
+  function load() {
+    if (!loading) {
+      var url = document.baseURI ? new URL(base, document.baseURI).href : base, slow = setTimeout(flat, 9000);
+      loading = Promise.all([import(url + "stage.js"), import(url + "scenes.js")]).then(function (m) { clearTimeout(slow); return { show: m[0].show, make: m[1] }; });
+      loading.catch(function () { clearTimeout(slow); flat(); });
+    }
+    return loading;
+  }
+  /** Put model m = { fn, d } in host, over the drawing already there. slot names the place, so its picture survives a redraw. */
+  function model(slot, host, m, pick) {
+    if (!host || !m || !can()) return;
+    var s = spots[slot] || (spots[slot] = document.createElement("div")), key = JSON.stringify(m);
+    s.className = s.className || "stage"; host.classList.add("model"); host.insertBefore(s, host.firstChild);
+    asked[slot] = { key: key, m: m, pick: pick };
+    load().then(function (S) {
+      if (!able || asked[slot].key !== key || (s.__key === key && s.__view)) return;
+      s.__key = key; m.d.fmt = function (v) { return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(v); };
+      m.d.accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f2b705";
+      S.show(s, S.make[m.fn](m.d), pick);
+    }).catch(function (e) { if (window.console) console.warn("Showing the flat drawing instead.", e); flat(); });
+  }
+  /** A small photo of the material, with the drawn swatch underneath in case it can't load. */
+  function photo(id, drawn) { return drawn + '<img src="' + base + "photos/" + id + '.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">'; }
+
+  return { model: model, photo: photo, f: f, txt: txt, rng: rng, pat: pat, box: box, pebbles: pebbles, broom: broom, stone: stone, defs: defs, mount: mount, svg: svg, swatch: swatch, label: label, dim: dim, note: note, tree: tree, pickup: pickup, table: table, person: person };
 })();

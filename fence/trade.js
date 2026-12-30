@@ -106,6 +106,15 @@ var TRADE = (function () {
     return { svg: step === 0 ? yard(cfg, a) : elevation(cfg, a), title: t.label, text: step === 0 && !len ? "Add the sides you want to close in." : bits.join(", ") + (step > 1 ? ". The person is 5 ft 9 in, for scale." : "") };
   }
 
+  /** The same job as a scale model. See kit/scenes.js. */
+  function model(cfg, a, step) {
+    var picked = !!cfg.projectTypes[a.ptype];
+    return { fn: "fenceModel", d: { kind: picked && step > 0 ? "bays" : "yard", picked: picked && sides(a) > 0, style: STYLE[a.ptype] || a.ptype || "privacy", mat: a.material || "wood", h: n(a.height) || 6, slope: a.slope,
+      gates: gates(a), wide: !n(a.walkGates) && n(a.driveGates) > 0, stain: !!(a.stain && wood(a)), caps: !!a.caps, guard: !!a.guard,
+      left: a.measure === "total" ? 0 : n(a.left), back: a.measure === "total" ? 0 : n(a.back), right: a.measure === "total" ? 0 : n(a.right), front: a.measure === "total" ? 0 : n(a.front), total: a.measure === "total" ? n(a.total) : 0 } };
+  }
+  var STYLE = { chain_link: "chain", split_rail: "rail" };
+
   // ---------- price ----------
   function price(cfg, a) {
     var P = cfg.prices, len = sides(a), rate = ((mats(cfg, a)[a.material]) || {})[a.height] || 0, base = len * rate, items = [], posts = Math.ceil(len / 8) + 1 + gates(a);
@@ -138,7 +147,7 @@ var TRADE = (function () {
       "styles.privacy.perFoot.wood.6", "styles.privacy.perFoot.vinyl.6", "styles.picket.perFoot.wood.4", "styles.picket.perFoot.vinyl.4", "styles.chain_link.perFoot.chain.4", "styles.split_rail.perFoot.wood.4", "styles.aluminum.perFoot.aluminum.4"],
     steps: [
       { name: "Fence", title: "What kind of fence?", lead: "Pick a style, then tell us which sides of the yard to close in.", fields: [
-        { id: "ptype", type: "cards", label: "Fence style", cols: "grid-2", required: "Pick a fence style.", options: function (cfg) { return KE.entries(cfg.projectTypes).map(function (e) { var st = { chain_link: "chain", split_rail: "rail" }[e[0]] || e[0]; return { value: e[0], label: e[1].label, desc: e[1].description, icon: swatch(st, { chain: "chain", aluminum: "aluminum" }[st] || "wood") }; }); } },
+        { id: "ptype", type: "cards", label: "Fence style", cols: "grid-2", required: "Pick a fence style.", options: function (cfg) { return KE.entries(cfg.projectTypes).map(function (e) { var st = { chain_link: "chain", split_rail: "rail" }[e[0]] || e[0]; return { value: e[0], label: e[1].label, desc: e[1].description, icon: DW.photo("fence-" + st, swatch(st, { chain: "chain", aluminum: "aluminum" }[st] || "wood")) }; }); } },
         { id: "material", type: "seg", label: "Material", value: "wood", show: function (a, cfg) { return KE.entries(mats(cfg, a)).length > 1; }, options: function (cfg, a) { return KE.entries(mats(cfg, a)).map(function (e) { return { value: e[0], label: MAT[e[0]] || e[0] }; }); } },
         { id: "measure", type: "seg", label: "How do you want to measure?", value: "sides", options: [{ value: "sides", label: "Side by side" }, { value: "total", label: "I know the total" }] },
         { id: "sides", type: "nums", label: "How long is each side?", hint: "Rough is fine. Leave a side blank if you don't need fence there.", show: function (a) { return a.measure !== "total"; }, drawAfter: true,
@@ -160,7 +169,7 @@ var TRADE = (function () {
         { id: "addons", type: "checks", label: "Add-ons", hint: "Optional", options: function (cfg, a) { return [wood(a) ? { value: "stain", label: "Stain and seal", desc: "Slows graying and rot" } : null, { value: "caps", label: "Post caps", desc: "Finished look, sheds water" }, { value: "guard", label: "Dig guard", desc: "Buried mesh so dogs can't dig under" }].filter(Boolean); } }
       ] }
     ],
-    price: price, draw: draw, length: sides,
+    price: price, draw: draw, model: model, length: sides,
     patterns: function () {
       return DW.pat("m-mesh", 12, 12, '<path d="M0 0l12 12M12 0L0 12" stroke="#8d979c" stroke-width="1.300"/>') + DW.pat("m-meshb", 12, 12, '<path d="M0 0l12 12M12 0L0 12" stroke="#26292b" stroke-width="1.500"/>');
     },

@@ -121,47 +121,54 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
   :root { --primary: #2f5d3a; --dark: #22452a; --accent: #d99a2b; --ink: #1c1405; --bg: #e4e7e2; --card: #fbfcfa; --text: #22262a; --muted: #565d58; --line: #c7ccc4; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 18px/1.55 Overpass, system-ui, sans-serif; color: var(--text); background: var(--card); }
-  h1, h2, h3 { font-weight: 800; line-height: 1.12; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
-  h1 { font-size: clamp(38px, 8vw, 68px); line-height: 1; letter-spacing: -.035em; max-width: 13em; }
-  h2 { font-size: clamp(28px, 5vw, 38px); margin-bottom: 8px; } h3 { font-size: 21px; margin-bottom: 6px; }
-  p { margin: 0 0 12px; max-width: 65ch; } a { color: var(--primary); }
-  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-  .in { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
-  header { background: var(--dark); }
-  header .in { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 68px; padding-block: 10px; font-weight: 800; line-height: 1.15; }
-  header a { color: #fff; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; } header :focus-visible, .top :focus-visible { outline-color: var(--accent); }
-  header a + a { background: var(--accent); color: var(--ink); padding: 7px 14px 5px; border-radius: 3px; white-space: nowrap; }
-  .demo { background: var(--accent); color: var(--ink); max-width: none; margin: 0; padding: 9px 20px 7px; font-size: 16px; line-height: 1.35; }
-  .top { padding-block: 52px 44px; }
-  .top p { font-size: 20px; color: var(--muted); margin: 18px 0 24px; }
-  section { padding-block: 44px 12px; }
-  .btn { display: inline-block; background: var(--primary); color: #fff; font-weight: 800; font-size: 20px; line-height: 1.2; padding: 17px 26px 13px; text-decoration: none; border-radius: 3px; }
+  body { margin: 0; font: 17px/1.55 "Mona Sans", system-ui, sans-serif; color: var(--text); background: var(--card); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-weight: 520; line-height: 1.1; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1; letter-spacing: -.045em; }
+  h2 { font-size: clamp(30px, 4vw, 46px); letter-spacing: -.036em; margin-bottom: 10px; } h3 { font-size: 20px; font-weight: 560; line-height: 1.25; letter-spacing: -.016em; margin-bottom: 7px; }
+  p { margin: 0 0 12px; max-width: 62ch; } a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  :focus-visible { outline: 2px solid var(--dark); outline-offset: 3px; }
+  .in { max-width: 1336px; margin: 0 auto; padding-inline: 20px; }
+  header .in { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 68px; padding-block: 10px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+  header a { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; } header a + a { white-space: nowrap; } header a:hover { text-decoration: underline; }
+  .demo { background: var(--bg); max-width: none; margin: 0; padding: 8px 20px; font-size: 14px; line-height: 1.4; } .demo strong { font-weight: 600; }
+  .top { display: grid; background: #e4e4e1; }
+  .top .say { padding: 40px 20px 44px; background: var(--card); }
+  .top p { font-size: 18px; color: var(--muted); margin: 20px 0 28px; max-width: 34em; }
+  .top img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; align-self: center; -webkit-mask: linear-gradient(transparent, #000 9% 91%, transparent); mask: linear-gradient(transparent, #000 9% 91%, transparent); }
+  section { padding-block: 64px 8px; }
+  .btn { display: inline-block; background: var(--primary); color: #fff; font-weight: 560; font-size: 18px; letter-spacing: -.008em; line-height: 1.2; padding: 18px 28px; text-decoration: none; border-radius: 3px; }
   .btn:hover { background: var(--dark); }
-  table { width: 100%; border-collapse: collapse; margin: 20px 0 14px; table-layout: fixed; }
-  caption { text-align: left; color: var(--muted); padding-bottom: 14px; }
-  th, td { text-align: left; padding: 15px 20px 12px 0; border-top: 1px solid var(--line); vertical-align: middle; font-weight: 800; }
-  thead th, thead td { border: 0; padding-block: 0 8px; font-size: 16px; color: var(--muted); font-weight: 600; }
-  tbody td { font-variant-numeric: tabular-nums; font-size: 20px; white-space: nowrap; }
-  th:nth-child(1) { width: 34%; } th:nth-child(2) { width: 22%; } .axis, .bar { position: relative; padding: 0; }
-  .axis i { position: absolute; bottom: 6px; transform: translateX(-50%); font-style: normal; font-size: 15px; white-space: nowrap; } .axis i:last-child { transform: translateX(-100%); } .axis i:first-child { transform: none; }
+  table { width: 100%; border-collapse: collapse; margin: 26px 0 18px; table-layout: fixed; }
+  caption { text-align: left; color: var(--muted); padding-bottom: 18px; }
+  th, td { text-align: left; padding: 18px 24px 18px 0; border-top: 1px solid var(--line); vertical-align: middle; font-weight: 560; }
+  tbody th { font-size: 18px; letter-spacing: -.012em; line-height: 1.3; } .pic { padding-block: 10px; } .pic img { float: left; width: 96px; height: 60px; object-fit: cover; border-radius: 3px; margin-right: 18px; } .pic span { display: flow-root; padding-top: 5px; }
+  thead th, thead td { border: 0; padding-block: 0 10px; font-size: 14.5px; color: var(--muted); font-weight: 400; }
+  tbody td { font-size: 20px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+  th:nth-child(1) { width: 38%; } th:nth-child(2) { width: 22%; } .axis, .bar { position: relative; padding: 0; }
+  .axis i { position: absolute; bottom: 8px; transform: translateX(-50%); font-style: normal; white-space: nowrap; } .axis i:last-child { transform: translateX(-100%); } .axis i:first-child { transform: none; }
   .bar { background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / var(--grid))); border-right: 1px solid var(--line); }
-  .bar i { position: absolute; top: 50%; height: 22px; margin-top: -11px; background: var(--accent); min-width: 6px; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.3); }
-  small { display: block; font-weight: 400; font-size: 16px; line-height: 1.35; color: var(--muted); }
-  .faq { display: grid; gap: 26px 56px; margin-top: 22px; } .faq p { margin: 0; }
-  .end { margin-top: 48px; background: var(--dark); color: #fff; } .end .in { padding-block: 44px 46px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; } .end h2 { margin: 0; }
+  .bar i { position: absolute; top: 50%; height: 10px; margin-top: -5px; background: var(--primary); min-width: 6px; border-radius: 1px; }
+  small { display: block; font-weight: 400; font-size: 15px; letter-spacing: 0; line-height: 1.4; color: var(--muted); margin-top: 1px; }
+  .faq { display: grid; gap: 0 72px; margin-top: 26px; } .faq div { border-top: 1px solid var(--line); padding: 20px 0 28px; } .faq p { margin: 0; color: var(--muted); }
+  .end { margin-top: 72px; background: var(--dark); color: #fff; } .end .in { padding-block: 64px; display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; justify-content: space-between; } .end h2 { margin: 0; }
   .end .btn { background: var(--accent); color: var(--ink); } .end :focus-visible { outline-color: var(--accent); }
-  footer { color: var(--muted); font-size: 16px; padding-block: 24px 32px; }
+  footer { color: var(--muted); font-size: 15px; padding-block: 28px 40px; }
   @media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .in, .demo { padding-inline: 48px; } header .in { min-height: 88px; max-width: none; }
+    .top { grid-template-columns: 1fr 1.18fr; } .top .say { padding: 88px 56px 96px max(48px, calc((100vw - 1240px) / 2)); align-self: center; }
+    section { padding-block: 96px 0; }
+  }
   @media (max-width: 759px) {
+    .top img { order: -1; }
     thead { display: none; } table, tbody, caption { display: block; }
-    tbody tr { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--line); padding: 13px 0 15px; align-items: start; }
-    tbody th, tbody td { border: 0; padding: 0; width: auto !important; } tbody th { padding-right: 14px; } tbody td { font-size: 18px; }
-    tbody .bar { grid-column: 1 / -1; height: 16px; margin-top: 9px; background: var(--bg); border: 0; } .bar i { height: 16px; margin-top: -8px; }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; border-top: 1px solid var(--line); padding: 15px 0 18px; align-items: start; }
+    tbody th, tbody td { border: 0; padding: 0; width: auto !important; } tbody th { padding-right: 14px; } .pic img { width: 64px; height: 48px; margin-right: 12px; } .pic span { padding: 0; } tbody td { font-size: 17px; }
+    tbody .bar { grid-column: 1 / -1; height: 6px; margin-top: 13px; background: var(--bg); border: 0; } .bar i { height: 6px; margin-top: -3px; }
   }
 </style>
 </head>
@@ -169,9 +176,9 @@
 <header><div class="in"><a href="https://example.com">Medina Valley Septic (Demo)</a><a href="tel:3305550124">(330) 555-0124</a></div></header>
 <main>
 <p class="demo"><strong>Demo page.</strong> The business and every price here are made-up examples, not real local prices.</p>
-<div class="in top"><h1>Septic service prices in Medina County, Ohio</h1>
+<div class="top"><div class="say"><h1>Septic service prices in Medina County, Ohio</h1>
 <p>Typical prices as of December 2026, from the same price list as our estimator.</p>
-<a class="btn" href="./">Price your job</a></div>
+<a class="btn" href="./">Price your job</a></div><img src="../kit/photos/model-septic.webp" alt="A scale model of a yard cut open to show the septic tank and leach field" width="1600" height="1120"></div>
 <section class="in"><h2>Prices by job</h2>
 <table style="--grid:1">
 <caption>Each range covers the job as described.</caption>

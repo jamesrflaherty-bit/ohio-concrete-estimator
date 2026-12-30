@@ -85,6 +85,14 @@ var TRADE = (function () {
   function pitchIcon(p) { var h = Math.min(50, 27 * p / 12 * 1.700); return '<svg viewBox="0 0 82 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="82" height="76" fill="#d5e3ea"/><path d="M14 ' + (60 - 0) + "V76H68V60L41 " + f(60 - h) + 'z" fill="#e9e6dd"/><path d="M7 63L41 ' + f(60 - h) + 'L75 63" fill="none" stroke="#54565a" stroke-width="7" stroke-linejoin="round"/></svg>'; }
   function matIcon(k) { var at = function (u, v) { return [82 * u, 76 - 76 * v]; }; return '<svg viewBox="0 0 82 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + surface(at, 6, 6, k) + "</svg>"; }
 
+  /** The same job as a scale model. See kit/scenes.js. */
+  function model(cfg, a, step) {
+    var z = size(a), g = garage(a), m = cfg.prices.materials[a.material] || {}, picked = !!cfg.projectTypes[a.ptype];
+    if (step === 1 && picked) return { fn: "roof", d: { kind: "layers", pitch: n(a.pitch), material: a.material, ice: iceNeeded(a), bad: a.decking === "lots" ? 3 : a.decking === "few" ? 1 : 0, name: m.short || "Shingles" } };
+    return { fn: "roof", d: { kind: "house", l: z.l, w: z.w, dims: !!z.known && a.measure !== "area", garage: g, stories: g ? 1 : n(a.stories) || 1, pitch: n(a.pitch) || 6, material: a.material || "architectural",
+      skylights: step && !g ? n(a.skylights) : 0, chimneys: step && !g ? n(a.chimneys) : 0, gutters: !!a.gutters, guards: !!a.guards, ridgeVent: !!a.ridgeVent } };
+  }
+
   // ---------- price ----------
   function price(cfg, a) {
     var P = cfg.prices, sq = squares(cfg, a), m = P.materials[a.material], items = [], base = sq * m.perSquare, L = a.layers === "unsure" ? 1 : n(a.layers), e = eave(a);
@@ -124,11 +132,11 @@ var TRADE = (function () {
         { id: "measure", type: "seg", label: "How big is it?", value: "walls", options: [{ value: "walls", label: "Measure the walls" }, { value: "area", label: "I know the roof area" }] },
         { id: "walls", type: "nums", label: "Outside walls", hint: "Pace it off. We add the slope and overhang for you.", show: function (a) { return a.measure !== "area"; }, items: [{ id: "length", label: "Length", lead: "Building length", suffix: "ft", min: 8, max: 300, required: "Enter the length." }, { id: "width", label: "Width", lead: "Building width", suffix: "ft", min: 8, max: 200, required: "Enter the width." }], total: function (a) { return area(a) ? "About " + KE.fmtNum(area(a)) + " sq ft of roof" : ""; }, drawAfter: true },
         { id: "sqft", type: "nums", label: "Roof area", show: function (a) { return a.measure === "area"; }, items: [{ id: "roofSqft", label: "Roof area", lead: "Roof area", suffix: "sq ft", min: 100, max: 50000, required: "Enter the roof area." }], drawAfter: true },
-        { id: "pitch", type: "cards", label: "How steep is it?", hint: "Match the outline to your gable end.", cols: "grid-2", value: "6", options: function () { return [["4", "Easy to walk on"], ["6", "Most homes"], ["9", "Hard to stand on"], ["12", "Rises as fast as it runs"]].map(function (x) { return { value: x[0], label: PITCH[x[0]], desc: x[1], icon: pitchIcon(Number(x[0])) }; }); } },
+        { id: "pitch", type: "cards", label: "How steep is it?", hint: "Match the outline to your gable end.", cols: "grid-2", value: "6", options: function () { return [["4", "Easy to walk on"], ["6", "Most homes"], ["9", "Hard to stand on"], ["12", "Rises as fast as it runs"]].map(function (x) { return { value: x[0], label: PITCH[x[0]], desc: x[1], icon: DW.photo("pitch-" + x[0], pitchIcon(Number(x[0]))) }; }); } },
         { id: "stories", type: "seg", label: "Stories", value: "1", show: function (a) { return !garage(a); }, options: seg([["1", "1"], ["2", "2"], ["3", "3"]]) }
       ] },
       { name: "Build", title: "What goes on it", lead: "These change the price most. Pick the closest. We'll confirm from the roof.", fields: [
-        { id: "material", type: "cards", label: "Roofing", value: "architectural", cols: "grid-2", options: function (cfg) { return KE.entries(cfg.prices.materials).map(function (e) { return { value: e[0], label: e[1].label, desc: e[1].description, icon: matIcon(e[0]) }; }); } },
+        { id: "material", type: "cards", label: "Roofing", value: "architectural", cols: "grid-2", options: function (cfg) { return KE.entries(cfg.prices.materials).map(function (e) { return { value: e[0], label: e[1].label, desc: e[1].description, icon: DW.photo("roof-" + e[0], matIcon(e[0])) }; }); } },
         { id: "layers", type: "seg", label: "Old layers to tear off", value: "1", options: seg([["1", "1"], ["2", "2"], ["3", "3"], ["unsure", "Not sure"]]) },
         { id: "decking", type: "cards", label: "Any soft or sagging spots?", hint: "That usually means bad wood underneath.", value: "unsure", cols: "grid-2", options: seg([["none", "None"], ["few", "One or two"], ["lots", "Several"], ["unsure", "Not sure"]]) },
         { id: "shape", type: "cards", label: "Roof shape", value: "simple", options: [{ value: "simple", label: "Simple", desc: "Two slopes and a ridge, like the drawing" }, { value: "hip", label: "Hip", desc: "Slopes on all four sides" }, { value: "complex", label: "Lots going on", desc: "Dormers, valleys or several roof lines" }] }
@@ -139,7 +147,7 @@ var TRADE = (function () {
         { id: "addons", type: "checks", label: "Add-ons", hint: "Optional", options: [{ value: "gutters", label: "New gutters and downspouts", desc: "Easiest to match while the edge is open" }, { value: "guards", label: "Gutter guards", desc: "Keeps leaves out" }, { value: "ridgeVent", label: "Ridge vent", desc: "Lets hot, damp attic air out at the peak" }] }
       ] }
     ],
-    price: price, draw: draw, area: area, squares: squares,
+    price: price, draw: draw, model: model, area: area, squares: squares,
     patterns: function () {
       return DW.pat("m-deck", 160, 68, '<rect width="160" height="68" fill="#c79f6c"/>' + DW.pebbles(31, 160, 68, 60, ["#b98f5c", "#d5b182", "#ad8450"], 2, 6) + '<path d="M0 0H160M0 34H160M80 0V34M30 34V68M150 34V68" stroke="#8d6a41" stroke-width="2.4"/>', ' patternTransform="skewX(-18.800)"') + DW.pat("m-siding", 40, 22, '<rect width="40" height="22" fill="#e9e6dd"/><path d="M0 21H40" stroke="#b9b4a6" stroke-width="2"/>');
     },

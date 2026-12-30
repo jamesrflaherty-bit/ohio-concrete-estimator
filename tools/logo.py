@@ -11,7 +11,7 @@ span = [g - n for g, n in zip(GOLD, NAVY)]
 size = sum(s * s for s in span)
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 
-for folder in ["", "fence", "roof", "septic", "remodel"]:
+for folder in ["", "fence", "roof", "septic"]:
     b = json.loads((root / folder / "config.json").read_text())["branding"]
     dark, light = rgb(b["primaryDark"]), rgb(b["accent"])
     out = Image.new("RGBA", art.size)

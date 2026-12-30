@@ -1,7 +1,7 @@
 {
   "_README": "PLACEHOLDER PRICES. Every dollar figure in this file is a made-up demo number for Northeast Ohio. Replace ALL of them with the contractor's own costs before going live. Prices are what the job COSTS the contractor; overhead, profit and contingency are added on top (see 'pricing'). Keys starting with _ are notes and are ignored. After any change, run: node tools/build-trades.mjs",
   "business": {
-    "name": "Flaherty Remodeling (Demo)",
+    "name": "Ben-E-Kingland Remodel (Demo)",
     "tagline": "Kitchens, bathrooms and finished basements",
     "phone": "(330) 555-0186",
     "email": "estimates@example.com",
@@ -15,7 +15,7 @@
       "Local to Northeast Ohio",
       "No obligation"
     ],
-    "logoUrl": "logo.webp",
+    "logoUrl": "",
     "_logoNote": "logoWithName: true shows the business name beside the logo. Use it for a round or square mark.",
     "logoWithName": true
   },

@@ -138,7 +138,7 @@ for (const id of TRADES) {
     const t = KE.leadText(T, cfg, x, e, { name: "Rosa", phone: "3305550142", email: "r@example.com", address: "12 Elm" }, { ref: "X-1", when: "today" });
     assert.match(t, /OUTSIDE THE LISTED SERVICE AREA/);
     assert.ok(t.includes(`${KE.money(e.low)} - ${KE.money(e.high)}`));
-    assert.doesNotMatch(t, /undefined|NaN/);
+    assert.doesNotMatch(t, /undefined|NaN|\?:|Measure the walls/);
   });
 
   test(`${id}: committed pages match the config`, () => {

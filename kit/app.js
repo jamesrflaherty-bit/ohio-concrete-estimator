@@ -55,7 +55,7 @@
 
   function notifyParent(extra) {
     if (!embedded) return;
-    var msg = { type: T.id + "-estimator", height: document.documentElement.scrollHeight };
+    var msg = { type: T.id + "-estimator", height: Math.ceil(document.body.getBoundingClientRect().height) };
     for (var k in extra || {}) msg[k] = extra[k];
     try { window.parent.postMessage(msg, "*"); } catch (e) {}
   }
@@ -113,7 +113,7 @@
   function render(opts) {
     var focusId = opts && opts.keepFocus && document.activeElement ? document.activeElement.id : null;
     var last = T.steps.length;
-    $app.innerHTML = '<div class="split" data-step="' + state.step + '">' + (state.step === 0 ? hero() : "") +
+    $app.innerHTML = '<div class="split" data-step="' + state.step + '">' + (state.step === 0 && !embedded ? hero() : "") /* the host page has its own headline */ +
       '<div class="pane">' + pane() + '</div><div class="card">' + (state.step <= last ? stepper() : "") +
       (state.step < last ? questions() : state.step === last ? stepContact() : stepResult()) + "</div></div>";
     if (focusId) {

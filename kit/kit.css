@@ -56,6 +56,10 @@ header.top :focus-visible { outline-color: var(--accent); }
 .hdr-cta b { font-size: 16px; font-weight: 800; white-space: nowrap; }
 @media (min-width: 560px) { .brand .name { font-size: 22px; } .hdr-cta small { display: block; } }
 
+/* Inside another website: that site already has a header, and the frame grows to fit. */
+html.embedded header.top { display: none; }
+html.embedded .wrap { min-height: 0; }
+
 /* Demo note */
 #banner:empty { display: none; }
 #banner { background: var(--accent); color: var(--accent-ink); }

@@ -173,7 +173,7 @@ node tools/build-seo.mjs
 node tools/build-trades.mjs
 ```
 
-To embed one, use the snippet in Option B with the folder's address. **All prices are placeholders** and the pages tell search engines not to list them until `seo.indexable` is `true`.
+When embedded, the header and headline are left out, since the host page has its own. To embed one, use the snippet in Option B with the folder's address. **All prices are placeholders** and the pages tell search engines not to list them until `seo.indexable` is `true`.
 
 ## Pitching with the demo
 - Rename `business.name` to the prospect's company and set `branding.primary` to their brand color. Then the demo looks like theirs.

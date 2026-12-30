@@ -82,6 +82,7 @@ var KE = (function () {
     var out = [];
     T.steps.forEach(function (s, i) {
       fields(T, cfg, a, i).forEach(function (f) {
+        if (f.id === "measure") return; // how they measured, not what they want
         if (f.type === "nums") f.items.forEach(function (n) { if (String(a[n.id]).trim()) out.push([n.lead || n.label, a[n.id] + (n.suffix ? " " + n.suffix : "")]); });
         else if (f.type === "checks") {
           var on = options(f, cfg, a).filter(function (o) { return a[o.value]; }).map(function (o) { return o.label; });
@@ -98,7 +99,7 @@ var KE = (function () {
     var L = ["NEW ESTIMATE REQUEST  " + meta.ref, "Submitted: " + meta.when];
     if (est.outsideArea) L.push("!! ZIP " + a.zip + " IS OUTSIDE THE LISTED SERVICE AREA");
     L.push("", "CONTACT", "Name: " + c.name, "Phone: " + c.phone, "Email: " + c.email, "Address: " + c.address + "  (ZIP " + a.zip + ")", "Timeline: " + (TIMELINE[a.timeline] || a.timeline), "Photos attached: " + (meta.photos || 0), "", "PROJECT");
-    answers(T, cfg, a).forEach(function (r) { L.push(r[0] + ": " + r[1]); });
+    answers(T, cfg, a).forEach(function (r) { L.push(r[0] + (/\?$/.test(r[0]) ? " " : ": ") + r[1]); });
     L.push("", "ESTIMATE SHOWN TO HOMEOWNER: " + money(est.low) + " - " + money(est.high));
     est.lines.forEach(function (l) { L.push("  " + l.label + ": " + (l.amount > .5 ? money(l.amount) : "included") + (l.detail ? "  (" + l.detail + ")" : "")); });
     L.push("  Point estimate: " + money(est.total));
